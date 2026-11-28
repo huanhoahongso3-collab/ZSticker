@@ -131,6 +131,8 @@ public class ActVideoTrimmer extends LocalizationActivity {
 
     private int primaryColor;
     private boolean isMonetEnabled = false;
+    // Material You palette (only used while isMonetEnabled); mirrors the app's own palette.
+    private int mSurfaceHigh, mOnSurface, mOnSurfaceVariant, mOutlineVariant, mTonal, mOnTonal;
 
     private Uri fileUri;
     private Bundle bundle;
@@ -244,7 +246,9 @@ public class ActVideoTrimmer extends LocalizationActivity {
         boolean isDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         try {
             isMonetEnabled = getSharedPreferences("settings", MODE_PRIVATE).getBoolean("material_color_enabled", false);
-            if (isMonetEnabled) {
+            if (isMonetEnabled && hostPalette() != null) {
+                primaryColor = hostPalette()[0];
+            } else if (isMonetEnabled) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     primaryColor = ContextCompat.getColor(
                             this,
@@ -260,7 +264,15 @@ public class ActVideoTrimmer extends LocalizationActivity {
             primaryColor = ContextCompat.getColor(this, isDark ? R.color.trimmer_orange_primary_dark : R.color.trimmer_orange_primary);
         }
 
-        if (isMonetEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (isMonetEnabled && hostPalette() != null) {
+            int[] pal = hostPalette();
+            View rootView = findViewById(R.id.root_view);
+            if (rootView != null) rootView.setBackgroundColor(pal[5]);
+            View appBar = findViewById(R.id.app_bar_layout);
+            if (appBar != null) appBar.setBackgroundColor(pal[5]);
+            com.google.android.material.card.MaterialCardView bottomCard = findViewById(R.id.bottom_control_card);
+            if (bottomCard != null) bottomCard.setCardBackgroundColor(pal[6]);
+        } else if (isMonetEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             int n1_10 = ContextCompat.getColor(this, android.R.color.system_neutral1_10);
             int n1_50 = ContextCompat.getColor(this, android.R.color.system_neutral1_50);
             int n1_100 = ContextCompat.getColor(this, android.R.color.system_neutral1_100);
@@ -283,12 +295,110 @@ public class ActVideoTrimmer extends LocalizationActivity {
             if (bottomCard != null) bottomCard.setCardBackgroundColor(surfaceContainer);
         }
 
+        if (isMonetEnabled) computeMonetPalette(isDark);
+
         WindowInsetsControllerCompat insetsController = new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
         insetsController.setAppearanceLightStatusBars(!isDark);
         insetsController.setAppearanceLightNavigationBars(!isDark);
     }
 
+    private int sys(int resId) {
+        return ContextCompat.getColor(this, resId);
+    }
+
+    /** Palette handed over by the host app (see TrimVideoOptions.palette), or null. */
+    private int[] hostPalette() {
+        return trimVideoOptions != null && trimVideoOptions.palette != null && trimVideoOptions.palette.length >= 9
+                ? trimVideoOptions.palette : null;
+    }
+
+    private void computeMonetPalette(boolean isDark) {
+        int[] pal = hostPalette();
+        if (pal != null) {
+            mOnSurface = pal[1];
+            mOnSurfaceVariant = pal[2];
+            mOutlineVariant = pal[3];
+            mSurfaceHigh = pal[4];
+            mTonal = pal[7];
+            mOnTonal = pal[8];
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (isDark) {
+                mSurfaceHigh = ColorUtils.blendARGB(sys(android.R.color.system_neutral1_900), sys(android.R.color.system_neutral1_800), 0.70f);
+                mOnSurface = sys(android.R.color.system_neutral1_100);
+                mOnSurfaceVariant = sys(android.R.color.system_neutral2_200);
+                mOutlineVariant = sys(android.R.color.system_neutral2_700);
+                mTonal = sys(android.R.color.system_accent2_700);
+                mOnTonal = sys(android.R.color.system_accent2_100);
+            } else {
+                mSurfaceHigh = ColorUtils.blendARGB(sys(android.R.color.system_neutral1_50), sys(android.R.color.system_neutral1_100), 0.60f);
+                mOnSurface = sys(android.R.color.system_neutral1_900);
+                mOnSurfaceVariant = sys(android.R.color.system_neutral2_700);
+                mOutlineVariant = sys(android.R.color.system_neutral2_200);
+                mTonal = sys(android.R.color.system_accent2_100);
+                mOnTonal = sys(android.R.color.system_accent2_900);
+            }
+        } else {
+            // Pre-Android 12: derive from the MonetCompat accent over a neutral base.
+            int base = isDark ? Color.parseColor("#1C1B1F") : Color.parseColor("#FFFBFE");
+            mSurfaceHigh = ColorUtils.blendARGB(base, primaryColor, isDark ? 0.14f : 0.10f);
+            mOnSurface = isDark ? Color.parseColor("#E6E1E5") : Color.parseColor("#1C1B1F");
+            mOnSurfaceVariant = ColorUtils.blendARGB(mOnSurface, base, 0.25f);
+            mOutlineVariant = ColorUtils.blendARGB(base, mOnSurface, 0.2f);
+            mTonal = ColorUtils.blendARGB(base, primaryColor, isDark ? 0.30f : 0.20f);
+            mOnTonal = mOnSurface;
+        }
+    }
+
+    /** Recolors the screen's own views from the Material You palette (everything not tied to the primary color). */
+    private void applyMonetToScreen() {
+        if (!isMonetEnabled) return;
+        TextView fileSize = findViewById(R.id.txt_file_size);
+        if (fileSize != null) fileSize.setTextColor(mOnSurfaceVariant);
+        Toolbar tb = findViewById(R.id.toolbar);
+        if (tb != null) tb.setTitleTextColor(mOnSurface);
+        if (resChangeSpinner != null) {
+            resChangeSpinner.setBackgroundTintList(ColorStateList.valueOf(mTonal));
+            resChangeSpinner.setTextColor(mOnTonal);
+            resChangeSpinner.setIconTint(ColorStateList.valueOf(mOnTonal));
+        }
+        for (int id : new int[]{R.id.chip_start_container, R.id.chip_end_container}) {
+            View c = findViewById(id);
+            if (c == null) continue;
+            GradientDrawable bg = new GradientDrawable();
+            bg.setShape(GradientDrawable.RECTANGLE);
+            bg.setCornerRadius(ViewUtil.dpToPx(100));
+            bg.setColor(mSurfaceHigh);
+            bg.setStroke(ViewUtil.dpToPx(1), mOutlineVariant);
+            c.setBackground(new android.graphics.drawable.RippleDrawable(
+                    ColorStateList.valueOf(ColorUtils.setAlphaComponent(primaryColor, 40)), bg, null));
+            if (c instanceof ViewGroup) {
+                ViewGroup g = (ViewGroup) c;
+                for (int i = 0; i < g.getChildCount(); i++) {
+                    if (g.getChildAt(i) instanceof TextView) {
+                        ((TextView) g.getChildAt(i)).setTextColor(i == 0 ? mOnSurfaceVariant : mOnSurface);
+                    }
+                }
+            }
+        }
+        if (txtCurrentDuration != null) txtCurrentDuration.setTextColor(mOnSurfaceVariant);
+        if (txtTotalVideoDuration != null) txtTotalVideoDuration.setTextColor(mOnSurfaceVariant);
+        for (int id : new int[]{R.id.card_video_preview, R.id.bottom_control_card}) {
+            View v = findViewById(id);
+            if (v instanceof com.google.android.material.card.MaterialCardView) {
+                ((com.google.android.material.card.MaterialCardView) v).setStrokeColor(mOutlineVariant);
+            }
+        }
+    }
+
     private int resolveThemeAttrColor(int attrRes) {
+        if (isMonetEnabled) {
+            if (attrRes == com.google.android.material.R.attr.colorSurfaceContainerHigh) return mSurfaceHigh;
+            if (attrRes == com.google.android.material.R.attr.colorOnSurface) return mOnSurface;
+            if (attrRes == com.google.android.material.R.attr.colorOnSurfaceVariant) return mOnSurfaceVariant;
+            if (attrRes == com.google.android.material.R.attr.colorOutlineVariant) return mOutlineVariant;
+        }
         TypedValue tv = new TypedValue();
         if (getTheme().resolveAttribute(attrRes, tv, true)) {
             if (tv.resourceId != 0) {
@@ -429,6 +539,7 @@ public class ActVideoTrimmer extends LocalizationActivity {
         findViewById(R.id.chip_start_container).setOnClickListener(v -> showManualTimeDialog(true));
         findViewById(R.id.chip_end_container).setOnClickListener(v -> showManualTimeDialog(false));
 
+        applyMonetToScreen();
         setupQuickDurationChips();
         updateQuickDurationChipsState();
     }
@@ -1088,6 +1199,22 @@ public class ActVideoTrimmer extends LocalizationActivity {
                 });
             }
 
+            if (isMonetEnabled) {
+                title.setTextColor(mOnSurface);
+                subtitle.setTextColor(mOnSurfaceVariant);
+                input.setTextColor(mOnSurface);
+                View til = dialogView.findViewById(R.id.til_time_input);
+                if (til instanceof com.google.android.material.textfield.TextInputLayout) {
+                    com.google.android.material.textfield.TextInputLayout t = (com.google.android.material.textfield.TextInputLayout) til;
+                    t.setBoxStrokeColor(primaryColor);
+                    t.setHintTextColor(ColorStateList.valueOf(primaryColor));
+                }
+                input.setHighlightColor(ColorUtils.setAlphaComponent(primaryColor, 80));
+                GradientDrawable dlgBg = new GradientDrawable();
+                dlgBg.setCornerRadius(ViewUtil.dpToPx(28));
+                dlgBg.setColor(mSurfaceHigh);
+                if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawable(dlgBg);
+            }
             dialog.show();
         } catch (Exception e) {
             e.printStackTrace();

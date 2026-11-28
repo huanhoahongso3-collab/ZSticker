@@ -100,6 +100,11 @@ public class TrimVideo {
             return this;
         }
 
+        public ActivityBuilder setPalette(@NonNull int[] palette) {
+            options.palette = palette;
+            return this;
+        }
+
         public ActivityBuilder setTitle(@NonNull String title) {
             options.title = title;
             return this;

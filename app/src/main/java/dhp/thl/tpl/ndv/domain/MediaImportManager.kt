@@ -651,6 +651,17 @@ class MediaImportManager(
             if (lang != "system") {
                 builder.setLocal(lang)
             }
+            // Hand the app's Material You (MonetCompat) palette to the trimmer so it matches every other screen.
+            if (dhp.thl.tpl.ndv.ui.theme.ExpressiveThemeManager.isDynamicColorEnabled(activity)) {
+                val pal = dhp.thl.tpl.ndv.ui.theme.ExpressiveThemeManager.resolvePalette(activity)
+                builder.setPalette(
+                    intArrayOf(
+                        pal.primary, pal.onSurface, pal.onSurfaceVariant, pal.outlineVariant,
+                        pal.surfaceContainerHigh, pal.surface, pal.surfaceContainer,
+                        pal.secondaryContainer, pal.onSecondaryContainer
+                    )
+                )
+            }
             builder.start(activity, videoTrimLauncherProvider())
         } catch (e: Exception) {
             e.printStackTrace()

@@ -22,6 +22,13 @@ public class TrimVideoOptions {
 
     public CompressOption compressOption;
 
+    /**
+     * Optional host-app Material You palette, in this order: primary, onSurface, onSurfaceVariant,
+     * outlineVariant, surfaceContainerHigh, surface, surfaceContainer, secondaryContainer, onSecondaryContainer.
+     * When set, the trimmer uses it instead of deriving colors itself.
+     */
+    public int[] palette;
+
     public TrimVideoOptions() {
     }
 
