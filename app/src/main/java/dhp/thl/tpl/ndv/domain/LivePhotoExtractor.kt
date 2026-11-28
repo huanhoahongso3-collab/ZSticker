@@ -293,15 +293,16 @@ object LivePhotoExtractor {
     }
 
     private fun checkMediaStoreMotionPhoto(context: Context, uri: Uri): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
         return try {
-            val col = MediaStore.Files.FileColumns.SPECIAL_FORMAT
+            val col = "_special_format"
             context.contentResolver.query(uri, arrayOf(col), null, null, null)?.use { cursor ->
                 if (cursor.moveToFirst()) {
                     val idx = cursor.getColumnIndex(col)
                     if (idx >= 0) {
                         val format = cursor.getInt(idx)
-                        return format == MediaStore.Files.FileColumns.SPECIAL_FORMAT_MOTION_PHOTO
+                        // AOSP MediaStore: 2 = SPECIAL_FORMAT_MOTION_PHOTO, 3 = SPECIAL_FORMAT_MOTION_PHOTO_SHELL
+                        return format == 2 || format == 3
                     }
                 }
             }
