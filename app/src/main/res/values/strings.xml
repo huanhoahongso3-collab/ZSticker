@@ -80,7 +80,7 @@
     <string name="info_opensource_title">Open Source Licenses</string>
     <string name="info_opensource_note">Libraries used in ZSticker</string>
     <string name="info_files_title">Import/Export</string>
-    <string name="import_auto_note">Auto-detect content from ZIP</string>
+    <string name="import_auto_note">Auto-detect backup content</string>
     <string name="export_choose_note">Choose folder and content to save</string>
     <string name="export_to_gallery_title">Save all stickers to Gallery</string>
     <string name="export_to_gallery_note">Export all stickers to your gallery app</string>
@@ -175,5 +175,13 @@
         <item>Auto-crop and auto-resize options for background removal and sharing</item>
         <item>Material 3 Expressive redesign: floating navigation bar, rounded add button and smoother tab animations</item>
         <item>Fixes: GIF encoding crash, video import, language flags and Play Console warnings</item>
+        <item>Live photos: choose to import as normal photos or convert to GIFs, with an auto-convert option in Settings</item>
+        <item>Import or share multiple videos at once and trim them one by one</item>
     </string-array>
+    <string name="info_auto_live_gif_title">Auto-convert live photos to GIF</string>
+    <string name="info_auto_live_gif_subtitle">Skip the prompt and trimmer when importing live photos</string>
+    <string name="live_photo_dialog_title">Live photos detected (%1$d)</string>
+    <string name="live_photo_dialog_message">Import as normal static photos or convert live photos to animated GIFs?</string>
+    <string name="live_photo_import_as_gif">Import as live photo (GIF)</string>
+    <string name="live_photo_import_as_normal">Import as normal photo</string>
 </resources>

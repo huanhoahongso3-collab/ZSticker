@@ -78,7 +78,7 @@
     <string name="info_opensource_title">开源许可</string>
     <string name="info_opensource_note">ZSticker 使用的库</string>
     <string name="info_files_title">导入/导出</string>
-    <string name="import_auto_note">从 ZIP 自动检测内容</string>
+    <string name="import_auto_note">自动检测备份内容</string>
     <string name="export_choose_note">选择保存文件夹和内容</string>
     <string name="export_to_gallery_title">将所有贴纸保存到图库</string>
     <string name="export_to_gallery_note">将所有贴纸导出到您的图库应用</string>
@@ -175,5 +175,13 @@
         <item>抠图和分享新增自动裁剪与自动缩小选项</item>
         <item>Material 3 Expressive 新设计：悬浮导航栏、圆角添加按钮和更流畅的标签切换动画</item>
         <item>修复：GIF 编码崩溃、视频导入、语言旗帜和 Play Console 警告</item>
+        <item>实况照片：支持选择按普通照片导入或转为 GIF，并在设置中提供自动转换选项</item>
+        <item>支持一次导入或分享多个视频并逐个裁剪</item>
     </string-array>
+    <string name="info_auto_live_gif_title">自动将实况照片转为 GIF</string>
+    <string name="info_auto_live_gif_subtitle">导入实况照片时跳过提示和裁剪</string>
+    <string name="live_photo_dialog_title">检测到实况照片 (%1$d)</string>
+    <string name="live_photo_dialog_message">按普通静态照片导入，还是将实况照片转换为 GIF？</string>
+    <string name="live_photo_import_as_gif">按实况照片导入 (GIF)</string>
+    <string name="live_photo_import_as_normal">按普通照片导入</string>
 </resources>

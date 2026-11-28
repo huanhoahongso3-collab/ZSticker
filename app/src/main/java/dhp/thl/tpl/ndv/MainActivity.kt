@@ -114,7 +114,7 @@ class MainActivity : BaseActivity(), StickerAdapter.StickerListener {
         }
         bottomNavController.selectTab(startTab, animate = false)
 
-        mediaImportManager.restoreSavedState(savedInstanceState?.getString("current_temp_video_path"))
+        mediaImportManager.restoreSavedState(savedInstanceState)
 
         themeApplier.handleEdgeToEdge()
         themeApplier.updateStatusBar()
@@ -182,9 +182,7 @@ class MainActivity : BaseActivity(), StickerAdapter.StickerListener {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        mediaImportManager.currentTempVideoFile?.absolutePath?.let {
-            outState.putString("current_temp_video_path", it)
-        }
+        mediaImportManager.saveState(outState)
     }
 
     override fun onNewIntent(intent: Intent) {

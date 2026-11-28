@@ -78,7 +78,7 @@
     <string name="info_opensource_title">Лицензии открытого ПО</string>
     <string name="info_opensource_note">Библиотеки, используемые в ZSticker</string>
     <string name="info_files_title">Импорт/Экспорт</string>
-    <string name="import_auto_note">Автоопределение содержимого из ZIP</string>
+    <string name="import_auto_note">Автоопределение содержимого резервной копии</string>
     <string name="export_choose_note">Выберите папку и содержимое для сохранения</string>
     <string name="export_to_gallery_title">Сохранить все стикеры в Галерею</string>
     <string name="export_to_gallery_note">Экспортируйте все стикеры в приложение галереи</string>
@@ -175,5 +175,13 @@
         <item>Параметры автообрезки и автосжатия для удаления фона и отправки</item>
         <item>Новый дизайн Material 3 Expressive: плавающая панель навигации, круглая кнопка добавления и плавные переходы между вкладками</item>
         <item>Исправления: сбой кодирования GIF, импорт видео, флаги языков и предупреждения Play Console</item>
+        <item>Живые фото: выбор импорта как обычное фото или конвертации в GIF, а также автоконвертация в настройках</item>
+        <item>Импорт и отправка нескольких видео сразу с поочерёдной обрезкой</item>
     </string-array>
+    <string name="info_auto_live_gif_title">Автоконвертация живых фото в GIF</string>
+    <string name="info_auto_live_gif_subtitle">Пропускать выбор и обрезку при импорте живых фото</string>
+    <string name="live_photo_dialog_title">Обнаружены живые фото (%1$d)</string>
+    <string name="live_photo_dialog_message">Импортировать как обычные фото или преобразовать живые фото в GIF?</string>
+    <string name="live_photo_import_as_gif">Импортировать как живое фото (GIF)</string>
+    <string name="live_photo_import_as_normal">Импортировать как обычное фото</string>
 </resources>

@@ -128,4 +128,6 @@ dependencies {
 
     // Video trimmer with Media3 preview & timeline (MIT License, no ffmpeg)
     implementation project(':video-trimmer')
+
+    testImplementation 'junit:junit:4.13.2'
 }

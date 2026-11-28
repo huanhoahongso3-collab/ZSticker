@@ -78,7 +78,7 @@
     <string name="info_opensource_title">Giấy phép mã nguồn mở</string>
     <string name="info_opensource_note">Các thư viện được sử dụng trong ZSticker</string>
     <string name="info_files_title">Nhập/Xuất</string>
-    <string name="import_auto_note">Tự động phát hiện nội dung từ ZIP</string>
+    <string name="import_auto_note">Tự động phát hiện nội dung sao lưu</string>
     <string name="export_choose_note">Chọn thư mục và nội dung để lưu</string>
     <string name="export_to_gallery_title">Lưu tất cả hình dán vào Bộ sưu tập</string>
     <string name="export_to_gallery_note">Xuất tất cả hình dán vào ứng dụng bộ sưu tập của bạn</string>
@@ -175,5 +175,13 @@
         <item>Tùy chọn tự động cắt và tự động thu nhỏ cho xóa nền và chia sẻ</item>
         <item>Thiết kế lại theo Material 3 Expressive: thanh điều hướng nổi, nút thêm bo tròn và chuyển tab mượt hơn</item>
         <item>Sửa lỗi: treo khi mã hóa GIF, nhập video, cờ ngôn ngữ và cảnh báo Play Console</item>
+        <item>Live Photo: chọn nhập như ảnh thường hoặc chuyển sang GIF, có tùy chọn tự động chuyển trong Cài đặt</item>
+        <item>Nhập hoặc chia sẻ nhiều video cùng lúc và cắt lần lượt từng video</item>
     </string-array>
+    <string name="info_auto_live_gif_title">Tự động chuyển Live Photo sang GIF</string>
+    <string name="info_auto_live_gif_subtitle">Bỏ qua hộp thoại chọn và trình cắt khi nhập Live Photo</string>
+    <string name="live_photo_dialog_title">Phát hiện Live Photo (%1$d)</string>
+    <string name="live_photo_dialog_message">Nhập dưới dạng ảnh tĩnh bình thường hay chuyển Live Photo thành ảnh động GIF?</string>
+    <string name="live_photo_import_as_gif">Nhập dạng Live Photo (GIF)</string>
+    <string name="live_photo_import_as_normal">Nhập dạng ảnh thường</string>
 </resources>

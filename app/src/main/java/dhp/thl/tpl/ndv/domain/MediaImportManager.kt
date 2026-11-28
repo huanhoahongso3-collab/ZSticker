@@ -5,9 +5,11 @@ import android.content.Context
 import android.content.Intent
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.Bundle
 import android.webkit.MimeTypeMap
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultLauncher
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.gowtham.library.utils.TrimType
 import com.gowtham.library.utils.TrimVideo
 import dhp.thl.tpl.ndv.BaseActivity
@@ -17,6 +19,7 @@ import dhp.thl.tpl.ndv.ToastUtils
 import dhp.thl.tpl.ndv.data.StickerRepository
 import dhp.thl.tpl.ndv.gif.AnimatedImageConverter
 import dhp.thl.tpl.ndv.gif.VideoToGifConverter
+import dhp.thl.tpl.ndv.ui.showMonetDialog
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -24,20 +27,74 @@ import java.io.InputStream
 import kotlin.concurrent.thread
 
 /**
- * Handles media importing, share/view intents, video container detection,
- * zero-copy video trimmer launching, and parallel video-to-GIF sticker conversion.
+ * Handles media importing, share/view intents, live photo detection & extraction,
+ * video container detection, sequential multi-video trimmer queue, and video-to-GIF conversion.
  */
 class MediaImportManager(
     private val activity: BaseActivity,
     private val videoTrimLauncherProvider: () -> ActivityResultLauncher<Intent>,
     private val onStickerAdded: (() -> Unit)? = null
 ) {
-    var currentTempVideoFile: File? = null
+    data class VideoJob(
+        val uri: Uri,
+        val ownedTempFile: File? = null,
+        val isLivePhoto: Boolean = false
+    )
 
-    fun restoreSavedState(savedPath: String?) {
-        savedPath?.let { path ->
-            val f = File(path)
-            if (f.exists()) currentTempVideoFile = f
+    private val pendingVideoQueue = ArrayDeque<VideoJob>()
+    private var currentVideoJob: VideoJob? = null
+    private var queueTotalCount: Int = 0
+    private var queueCurrentIndex: Int = 0
+
+    fun saveState(outState: Bundle) {
+        currentVideoJob?.let { job ->
+            outState.putString("current_job_uri", job.uri.toString())
+            outState.putString("current_temp_video_path", job.ownedTempFile?.absolutePath)
+            outState.putBoolean("current_job_is_live", job.isLivePhoto)
+        }
+        outState.putInt("queue_total_count", queueTotalCount)
+        outState.putInt("queue_current_index", queueCurrentIndex)
+        if (pendingVideoQueue.isNotEmpty()) {
+            outState.putStringArrayList("pending_queue_uris", ArrayList(pendingVideoQueue.map { it.uri.toString() }))
+            outState.putStringArrayList("pending_queue_temps", ArrayList(pendingVideoQueue.map { it.ownedTempFile?.absolutePath ?: "" }))
+            outState.putBooleanArray("pending_queue_is_live", pendingVideoQueue.map { it.isLivePhoto }.toBooleanArray())
+        }
+    }
+
+    fun restoreSavedState(savedInstanceState: Bundle?) {
+        if (savedInstanceState == null) return
+        val curUriStr = savedInstanceState.getString("current_job_uri")
+        val curTempPath = savedInstanceState.getString("current_temp_video_path")
+        val curTempFile = curTempPath?.let { File(it).takeIf { f -> f.exists() } }
+        if (curUriStr != null) {
+            currentVideoJob = VideoJob(
+                uri = Uri.parse(curUriStr),
+                ownedTempFile = curTempFile,
+                isLivePhoto = savedInstanceState.getBoolean("current_job_is_live", false)
+            )
+        } else if (curTempFile != null) {
+            currentVideoJob = VideoJob(uri = Uri.fromFile(curTempFile), ownedTempFile = curTempFile)
+        }
+
+        queueTotalCount = savedInstanceState.getInt("queue_total_count", 0)
+        queueCurrentIndex = savedInstanceState.getInt("queue_current_index", 0)
+
+        val uris = savedInstanceState.getStringArrayList("pending_queue_uris")
+        val temps = savedInstanceState.getStringArrayList("pending_queue_temps")
+        val isLiveArr = savedInstanceState.getBooleanArray("pending_queue_is_live")
+        if (uris != null) {
+            pendingVideoQueue.clear()
+            for (i in uris.indices) {
+                val tempPath = temps?.getOrNull(i)?.takeIf { it.isNotEmpty() }
+                val tempFile = tempPath?.let { File(it).takeIf { f -> f.exists() } }
+                pendingVideoQueue.addLast(
+                    VideoJob(
+                        uri = Uri.parse(uris[i]),
+                        ownedTempFile = tempFile,
+                        isLivePhoto = isLiveArr?.getOrNull(i) ?: false
+                    )
+                )
+            }
         }
     }
 
@@ -232,119 +289,304 @@ class MediaImportManager(
         if (uris.isEmpty()) return
 
         thread {
-            val videoMask = uris.map { uri ->
-                isVideoUri(uri, if (uris.size == 1) intentMimeType else null)
-            }
-            val videoCount = videoMask.count { it }
+            val videoUris = mutableListOf<Uri>()
+            val livePhotoUris = mutableListOf<Uri>()
+            val normalUris = mutableListOf<Uri>()
 
-            if (videoCount > 0 && uris.size > 1) {
-                activity.runOnUiThread {
-                    ToastUtils.showToast(activity, activity.getString(R.string.only_one_video_allowed))
+            for (uri in uris) {
+                val hint = if (uris.size == 1) intentMimeType else null
+                when {
+                    isVideoUri(uri, hint) -> videoUris.add(uri)
+                    AnimatedImageConverter.detectAnimationType(activity, uri) == AnimatedImageConverter.AnimationType.NONE &&
+                        LivePhotoExtractor.isLivePhoto(activity, uri) -> livePhotoUris.add(uri)
+                    else -> normalUris.add(uri)
                 }
-                return@thread
             }
 
-            if (videoCount == 1) {
-                val videoUri = uris.first()
-                // Zero-copy fast path: open locally seekable content:// or file:// video directly in trimmer (0ms copy!)
-                if (isSeekableVideoUri(videoUri)) {
+            if (normalUris.isNotEmpty()) {
+                importNormalImagesSync(normalUris, intentMimeType)
+            }
+
+            if (livePhotoUris.isEmpty()) {
+                if (videoUris.isNotEmpty()) {
                     activity.runOnUiThread {
-                        launchVideoTrimmerUri(videoUri, ownedTempFile = null)
-                    }
-                    return@thread
-                }
-
-                // Streamed/remote URI fallback: stage to local cache first
-                val progressDialog = ProgressDialog.newInstance(activity.getString(R.string.converting_video))
-                activity.runOnUiThread {
-                    progressDialog.showSafe(activity.supportFragmentManager, "prepare_video")
-                }
-                val tempVideoFile = prepareVideoFile(videoUri)
-                activity.runOnUiThread {
-                    progressDialog.dismissSafe()
-                    if (tempVideoFile != null) {
-                        launchVideoTrimmerUri(Uri.fromFile(tempVideoFile), ownedTempFile = tempVideoFile)
-                    } else {
-                        ToastUtils.showToast(activity, activity.getString(R.string.failed))
+                        enqueueAndStartVideos(videoUris.map { VideoJob(it, isLivePhoto = false) })
                     }
                 }
                 return@thread
             }
 
-            val progressDialog = ProgressDialog.newInstance(activity.getString(R.string.importing_sticker))
-            activity.runOnUiThread {
-                progressDialog.showSafe(activity.supportFragmentManager, "import_media")
-            }
+            val autoLiveGif = activity.getSharedPreferences("settings", Context.MODE_PRIVATE)
+                .getBoolean("auto_live_photo_gif", false)
 
-            var hasSuccess = false
-            var hasUnsupported = false
-            var hasFailed = false
-
-            for ((index, uri) in uris.withIndex()) {
-                val mimeType = try {
-                    activity.contentResolver.getType(uri) ?: intentMimeType ?: ""
-                } catch (_: Exception) { "" }
-                val animType = AnimatedImageConverter.detectAnimationType(activity, uri)
-                if (animType != AnimatedImageConverter.AnimationType.NONE) {
+            if (autoLiveGif) {
+                autoConvertLivePhotosSync(livePhotoUris, intentMimeType)
+                if (videoUris.isNotEmpty()) {
                     activity.runOnUiThread {
-                        progressDialog.updateMessage(activity.getString(R.string.converting_animated_sticker))
+                        enqueueAndStartVideos(videoUris.map { VideoJob(it, isLivePhoto = false) })
                     }
-                    val destFile = File(activity.filesDir, "zsticker_${System.currentTimeMillis()}.gif")
-                    val success = AnimatedImageConverter.convertToZaloGif(activity, uri, destFile) { p ->
-                        activity.runOnUiThread { progressDialog.updateProgress((index + p) / uris.size) }
-                    }
-                    if (success) hasSuccess = true else hasFailed = true
-                } else if (
-                    mimeType.startsWith("image/") ||
-                    mimeType.isEmpty() ||
-                    mimeType == "*/*" ||
-                    mimeType == "application/octet-stream"
-                ) {
-                    activity.runOnUiThread {
-                        progressDialog.updateMessage(activity.getString(R.string.importing_sticker))
-                    }
-                    try {
-                        openUriInputStream(uri)?.use { input ->
-                            val file = File(activity.filesDir, "zsticker_${System.currentTimeMillis()}.png")
-                            BufferedOutputStream(FileOutputStream(file), 65536).use { out ->
-                                if (input.copyTo(out, bufferSize = 65536) > 0) hasSuccess = true else {
-                                    file.delete()
-                                    hasFailed = true
-                                }
-                            }
-                        } ?: run { hasFailed = true }
-                    } catch (_: Exception) {
-                        hasFailed = true
-                    }
-                } else {
-                    hasUnsupported = true
                 }
-                activity.runOnUiThread { progressDialog.updateProgress((index + 1).toFloat() / uris.size) }
-            }
-
-            activity.runOnUiThread {
-                progressDialog.dismissSafe()
-                if (hasSuccess) {
-                    StickerRepository.refreshHome(activity) {
-                        onStickerAdded?.invoke()
-                    }
-                    ToastUtils.showToast(activity, activity.getString(R.string.success))
+            } else {
+                activity.runOnUiThread {
+                    showLivePhotoChoiceDialog(livePhotoUris, videoUris, intentMimeType)
                 }
-                if (hasUnsupported) ToastUtils.showToast(activity, activity.getString(R.string.unsupported_file_type))
-                else if (hasFailed) ToastUtils.showToast(activity, activity.getString(R.string.failed))
             }
         }
     }
 
-    private fun launchVideoTrimmerUri(videoUri: Uri, ownedTempFile: File?) {
+    private fun importNormalImagesSync(uris: List<Uri>, intentMimeType: String?) {
+        val progressDialog = ProgressDialog.newInstance(activity.getString(R.string.importing_sticker))
+        activity.runOnUiThread {
+            progressDialog.showSafe(activity.supportFragmentManager, "import_media")
+        }
+
+        var hasSuccess = false
+        var hasUnsupported = false
+        var hasFailed = false
+
+        for ((index, uri) in uris.withIndex()) {
+            val mimeType = try {
+                activity.contentResolver.getType(uri) ?: intentMimeType ?: ""
+            } catch (_: Exception) { "" }
+            val animType = AnimatedImageConverter.detectAnimationType(activity, uri)
+            if (animType != AnimatedImageConverter.AnimationType.NONE) {
+                activity.runOnUiThread {
+                    progressDialog.updateMessage(activity.getString(R.string.converting_animated_sticker))
+                }
+                val destFile = File(activity.filesDir, "zsticker_${System.currentTimeMillis()}.gif")
+                val success = AnimatedImageConverter.convertToZaloGif(activity, uri, destFile) { p ->
+                    activity.runOnUiThread { progressDialog.updateProgress((index + p) / uris.size) }
+                }
+                if (success) hasSuccess = true else hasFailed = true
+            } else if (
+                mimeType.startsWith("image/") ||
+                mimeType.isEmpty() ||
+                mimeType == "*/*" ||
+                mimeType == "application/octet-stream"
+            ) {
+                activity.runOnUiThread {
+                    progressDialog.updateMessage(activity.getString(R.string.importing_sticker))
+                }
+                if (importStillImageSync(uri)) hasSuccess = true else hasFailed = true
+            } else {
+                hasUnsupported = true
+            }
+            activity.runOnUiThread { progressDialog.updateProgress((index + 1).toFloat() / uris.size) }
+        }
+
+        activity.runOnUiThread {
+            progressDialog.dismissSafe()
+            if (hasSuccess) {
+                StickerRepository.refreshHome(activity) {
+                    onStickerAdded?.invoke()
+                }
+                ToastUtils.showToast(activity, activity.getString(R.string.success))
+            }
+            if (hasUnsupported) ToastUtils.showToast(activity, activity.getString(R.string.unsupported_file_type))
+            else if (hasFailed) ToastUtils.showToast(activity, activity.getString(R.string.failed))
+        }
+    }
+
+    private fun importStillImageSync(uri: Uri): Boolean {
+        return try {
+            openUriInputStream(uri)?.use { input ->
+                val file = File(activity.filesDir, "zsticker_${System.currentTimeMillis()}_${System.nanoTime() and 0xFFFF}.png")
+                BufferedOutputStream(FileOutputStream(file), 65536).use { out ->
+                    if (input.copyTo(out, bufferSize = 65536) > 0) true else {
+                        file.delete()
+                        false
+                    }
+                }
+            } ?: false
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun autoConvertLivePhotosSync(livePhotoUris: List<Uri>, intentMimeType: String?) {
+        val progressDialog = ProgressDialog.newInstance(activity.getString(R.string.converting_video))
+        activity.runOnUiThread {
+            progressDialog.showSafe(activity.supportFragmentManager, "auto_live_photo")
+        }
+
+        var hasSuccess = false
+        var hasFailed = false
+
+        for ((index, uri) in livePhotoUris.withIndex()) {
+            val extracted = LivePhotoExtractor.extractVideoToTempFile(activity, uri)
+            if (extracted != null) {
+                val destFile = File(activity.filesDir, "zsticker_${System.currentTimeMillis()}_${System.nanoTime() and 0xFFFF}.gif")
+                // Auto-convert live photos converts the entire clip without enforcing the 5s video cut.
+                val success = VideoToGifConverter.convertVideoToGif(
+                    activity,
+                    Uri.fromFile(extracted),
+                    destFile,
+                    startMs = 0L,
+                    maxDurationMs = Long.MAX_VALUE,
+                    fps = 10
+                ) { p ->
+                    activity.runOnUiThread { progressDialog.updateProgress((index + p) / livePhotoUris.size) }
+                }
+                extracted.delete()
+                if (success) hasSuccess = true else hasFailed = true
+            } else {
+                // Fallback to still image if extraction unexpectedly failed
+                if (importStillImageSync(uri)) hasSuccess = true else hasFailed = true
+            }
+            activity.runOnUiThread { progressDialog.updateProgress((index + 1).toFloat() / livePhotoUris.size) }
+        }
+
+        activity.runOnUiThread {
+            progressDialog.dismissSafe()
+            if (hasSuccess) {
+                StickerRepository.refreshHome(activity) {
+                    onStickerAdded?.invoke()
+                }
+                ToastUtils.showToast(activity, activity.getString(R.string.success))
+            } else if (hasFailed) {
+                ToastUtils.showToast(activity, activity.getString(R.string.failed))
+            }
+        }
+    }
+
+    private fun showLivePhotoChoiceDialog(
+        livePhotoUris: List<Uri>,
+        videoUris: List<Uri>,
+        intentMimeType: String?
+    ) {
+        if (activity.isFinishing || activity.isDestroyed) return
+
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(activity.getString(R.string.live_photo_dialog_title, livePhotoUris.size))
+            .setMessage(activity.getString(R.string.live_photo_dialog_message))
+            .setPositiveButton(R.string.live_photo_import_as_gif) { _, _ ->
+                extractAndQueueLivePhotos(livePhotoUris, videoUris)
+            }
+            .setNegativeButton(R.string.live_photo_import_as_normal) { _, _ ->
+                thread {
+                    importNormalImagesSync(livePhotoUris, intentMimeType)
+                    if (videoUris.isNotEmpty()) {
+                        activity.runOnUiThread {
+                            enqueueAndStartVideos(videoUris.map { VideoJob(it, isLivePhoto = false) })
+                        }
+                    }
+                }
+            }
+            .setOnCancelListener {
+                if (videoUris.isNotEmpty()) {
+                    enqueueAndStartVideos(videoUris.map { VideoJob(it, isLivePhoto = false) })
+                }
+            }
+            .create()
+            .showMonetDialog(activity)
+    }
+
+    private fun extractAndQueueLivePhotos(livePhotoUris: List<Uri>, videoUris: List<Uri>) {
+        val progressDialog = ProgressDialog.newInstance(activity.getString(R.string.importing_sticker))
+        progressDialog.showSafe(activity.supportFragmentManager, "extract_live_photos")
+
+        thread {
+            val jobs = mutableListOf<VideoJob>()
+            var fallbackImported = false
+            var hasFailed = false
+
+            for ((index, uri) in livePhotoUris.withIndex()) {
+                val extracted = LivePhotoExtractor.extractVideoToTempFile(activity, uri)
+                if (extracted != null) {
+                    jobs.add(VideoJob(uri = Uri.fromFile(extracted), ownedTempFile = extracted, isLivePhoto = true))
+                } else {
+                    if (importStillImageSync(uri)) fallbackImported = true else hasFailed = true
+                }
+                activity.runOnUiThread { progressDialog.updateProgress((index + 1).toFloat() / livePhotoUris.size) }
+            }
+
+            for (vUri in videoUris) {
+                jobs.add(VideoJob(uri = vUri, isLivePhoto = false))
+            }
+
+            activity.runOnUiThread {
+                progressDialog.dismissSafe()
+                if (fallbackImported) {
+                    StickerRepository.refreshHome(activity) {
+                        onStickerAdded?.invoke()
+                    }
+                }
+                if (jobs.isNotEmpty()) {
+                    enqueueAndStartVideos(jobs)
+                } else if (hasFailed) {
+                    ToastUtils.showToast(activity, activity.getString(R.string.failed))
+                }
+            }
+        }
+    }
+
+    private fun enqueueAndStartVideos(jobs: List<VideoJob>) {
+        if (jobs.isEmpty()) return
+        val wasIdle = currentVideoJob == null && pendingVideoQueue.isEmpty()
+        if (wasIdle) {
+            queueTotalCount = jobs.size
+            queueCurrentIndex = 0
+        } else {
+            queueTotalCount += jobs.size
+        }
+        jobs.forEach { pendingVideoQueue.addLast(it) }
+        if (wasIdle) {
+            launchNextInQueue()
+        }
+    }
+
+    private fun launchNextInQueue() {
+        if (activity.isFinishing || activity.isDestroyed) return
+        if (pendingVideoQueue.isEmpty()) {
+            currentVideoJob = null
+            queueTotalCount = 0
+            queueCurrentIndex = 0
+            return
+        }
+
+        val job = pendingVideoQueue.removeFirst()
+        queueCurrentIndex++
+        val total = queueTotalCount
+        val current = queueCurrentIndex
+        val title = if (total > 1) {
+            "${activity.getString(R.string.trim_video_title)} ($current/$total)"
+        } else {
+            activity.getString(R.string.trim_video_title)
+        }
+
+        if (job.ownedTempFile != null || isSeekableVideoUri(job.uri)) {
+            launchVideoTrimmerUri(job, title)
+            return
+        }
+
+        val progressDialog = ProgressDialog.newInstance(activity.getString(R.string.converting_video))
+        progressDialog.showSafe(activity.supportFragmentManager, "prepare_video")
+        thread {
+            val tempVideoFile = prepareVideoFile(job.uri)
+            activity.runOnUiThread {
+                progressDialog.dismissSafe()
+                if (tempVideoFile != null) {
+                    launchVideoTrimmerUri(
+                        job.copy(uri = Uri.fromFile(tempVideoFile), ownedTempFile = tempVideoFile),
+                        title
+                    )
+                } else {
+                    ToastUtils.showToast(activity, activity.getString(R.string.failed))
+                    launchNextInQueue()
+                }
+            }
+        }
+    }
+
+    private fun launchVideoTrimmerUri(job: VideoJob, title: String) {
         try {
-            currentTempVideoFile = ownedTempFile
+            currentVideoJob = job
             val lang = activity.getSharedPreferences("settings", Context.MODE_PRIVATE)
                 .getString("lang", "system") ?: "system"
-            val builder = TrimVideo.activity(videoUri.toString())
+            val builder = TrimVideo.activity(job.uri.toString())
                 .setTrimType(TrimType.FIXED_DURATION)
                 .setFixedDuration(5L)
-                .setTitle(activity.getString(R.string.trim_video_title))
+                .setTitle(title)
                 .disableCompression()
                 .setHideSeekBar(false)
             if (lang != "system") {
@@ -353,15 +595,17 @@ class MediaImportManager(
             builder.start(activity, videoTrimLauncherProvider())
         } catch (e: Exception) {
             e.printStackTrace()
-            ownedTempFile?.delete()
-            currentTempVideoFile = null
+            job.ownedTempFile?.takeIf { isOwnedTempFile(it) }?.delete()
+            currentVideoJob = null
             ToastUtils.showToast(activity, activity.getString(R.string.failed))
+            launchNextInQueue()
         }
     }
 
     fun handleVideoTrimResult(result: ActivityResult) {
-        val inputTemp = currentTempVideoFile
-        currentTempVideoFile = null
+        val job = currentVideoJob
+        val inputTemp = job?.ownedTempFile
+        currentVideoJob = null
         if (result.resultCode == Activity.RESULT_OK && result.data != null) {
             val data = result.data!!
             val trimmedPath = TrimVideo.getTrimmedVideoPath(data)
@@ -408,21 +652,26 @@ class MediaImportManager(
                     startMs = startMs,
                     maxDurationMs = clipDurationMs,
                     isTempFile = shouldDeleteResolved,
-                    extraCleanupFile = inputTemp
+                    extraCleanupFile = inputTemp,
+                    onComplete = { launchNextInQueue() }
                 )
             } else if (inputTemp != null && inputTemp.exists()) {
                 processVideoFile(
                     videoUri = Uri.fromFile(inputTemp),
                     startMs = startMs,
                     maxDurationMs = clipDurationMs,
-                    isTempFile = true
+                    isTempFile = true,
+                    onComplete = { launchNextInQueue() }
                 )
             } else {
-                inputTemp?.delete()
+                inputTemp?.takeIf { isOwnedTempFile(it) }?.delete()
                 ToastUtils.showToast(activity, activity.getString(R.string.failed))
+                launchNextInQueue()
             }
         } else {
-            inputTemp?.delete()
+            // Cancelled: skip this item and continue with the next in queue
+            inputTemp?.takeIf { isOwnedTempFile(it) }?.delete()
+            launchNextInQueue()
         }
     }
 
@@ -431,7 +680,8 @@ class MediaImportManager(
         startMs: Long = 0L,
         maxDurationMs: Long = VideoToGifConverter.MAX_VIDEO_STICKER_DURATION_MS,
         isTempFile: Boolean = false,
-        extraCleanupFile: File? = null
+        extraCleanupFile: File? = null,
+        onComplete: (() -> Unit)? = null
     ) {
         val progressDialog = ProgressDialog.newInstance(activity.getString(R.string.converting_video))
         progressDialog.showSafe(activity.supportFragmentManager, "convert_video")
@@ -473,6 +723,7 @@ class MediaImportManager(
                 } else {
                     ToastUtils.showToast(activity, activity.getString(R.string.failed))
                 }
+                onComplete?.invoke()
             }
         }
     }

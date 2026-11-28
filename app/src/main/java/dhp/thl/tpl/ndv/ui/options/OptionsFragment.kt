@@ -103,6 +103,7 @@ class OptionsFragment : Fragment() {
             binding.cardOnlineRemoveBg,
             binding.cardAutoCrop,
             binding.cardAutoResize,
+            binding.cardAutoLiveGif,
             binding.cardLanguage,
             binding.cardFiles,
             binding.cardRemoveRecent,
@@ -183,6 +184,14 @@ class OptionsFragment : Fragment() {
         }
         binding.switchAutoResize.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean("auto_resize_share", isChecked).apply()
+        }
+
+        binding.switchAutoLiveGif.isChecked = prefs.getBoolean("auto_live_photo_gif", false)
+        binding.cardAutoLiveGif.setOnClickListener {
+            binding.switchAutoLiveGif.isChecked = !binding.switchAutoLiveGif.isChecked
+        }
+        binding.switchAutoLiveGif.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean("auto_live_photo_gif", isChecked).apply()
         }
 
         // What's new in this version
@@ -356,6 +365,7 @@ class OptionsFragment : Fragment() {
         ExpressiveThemeManager.styleSegmentedCard(b.cardOnlineRemoveBg, GroupPosition.MIDDLE, palette)
         ExpressiveThemeManager.styleSegmentedCard(b.cardAutoCrop, GroupPosition.MIDDLE, palette)
         ExpressiveThemeManager.styleSegmentedCard(b.cardAutoResize, GroupPosition.MIDDLE, palette)
+        ExpressiveThemeManager.styleSegmentedCard(b.cardAutoLiveGif, GroupPosition.MIDDLE, palette)
         ExpressiveThemeManager.styleSegmentedCard(b.cardLanguage, GroupPosition.BOTTOM, palette)
 
         // Group 2 Segmented Cards
@@ -387,6 +397,7 @@ class OptionsFragment : Fragment() {
             b.imgOnlineRemoveBg,
             b.imgAutoCrop,
             b.imgAutoResize,
+            b.imgAutoLiveGif,
             b.imgLanguage,
             b.imgFiles,
             b.imgVersion,
@@ -423,6 +434,7 @@ class OptionsFragment : Fragment() {
             b.titleOnlineRemoveBg,
             b.titleAutoCrop,
             b.titleAutoResize,
+            b.titleAutoLiveGif,
             b.titleLanguage,
             b.titleFiles,
             b.titleVersion,
@@ -438,6 +450,7 @@ class OptionsFragment : Fragment() {
             b.subtitleOnlineRemoveBg,
             b.subtitleAutoCrop,
             b.subtitleAutoResize,
+            b.subtitleAutoLiveGif,
             b.txtCurrentLanguage,
             b.txtVersion,
             b.subtitleWhatsNew,
@@ -451,6 +464,7 @@ class OptionsFragment : Fragment() {
         ExpressiveThemeManager.styleSwitch(b.switchOnlineRemoveBg, palette)
         ExpressiveThemeManager.styleSwitch(b.switchAutoCrop, palette)
         ExpressiveThemeManager.styleSwitch(b.switchAutoResize, palette)
+        ExpressiveThemeManager.styleSwitch(b.switchAutoLiveGif, palette)
     }
 
     override fun onDestroyView() {
