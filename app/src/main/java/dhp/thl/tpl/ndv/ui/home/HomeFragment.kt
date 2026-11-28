@@ -116,6 +116,16 @@ class HomeFragment : Fragment() {
         }
 
         setupSelectionActions()
+        ViewCompat.setOnApplyWindowInsetsListener(binding.selectionActions) { view, insets ->
+            val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            val lp = view.layoutParams as FrameLayout.LayoutParams
+            val targetBottom = navBottom + (16 * resources.displayMetrics.density).toInt()
+            if (lp.bottomMargin != targetBottom) {
+                lp.bottomMargin = targetBottom
+                view.layoutParams = lp
+            }
+            insets
+        }
         applyPalette(ExpressiveThemeManager.resolvePalette(requireContext()))
 
         viewLifecycleOwner.lifecycleScope.launch {

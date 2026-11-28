@@ -41,6 +41,13 @@ class MainThemeApplier(
             view.updatePadding(left = topInsets.left, top = topInsets.top, right = topInsets.right)
             insets
         }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.fragmentContainer) { view, insets ->
+            val sysInsets = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.updatePadding(left = sysInsets.left, right = sysInsets.right)
+            insets
+        }
         ViewCompat.setOnApplyWindowInsetsListener(binding.floatingBottomContainer) { view, insets ->
             val navInsets = insets.getInsets(
                 WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout()
