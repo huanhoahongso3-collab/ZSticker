@@ -21,7 +21,9 @@ object StickerMetaStore {
         val favorites: Set<String> = emptySet(),
         val folders: List<Folder> = emptyList(),
         /** sticker file name -> folder id */
-        val assignments: Map<String, String> = emptyMap()
+        val assignments: Map<String, String> = emptyMap(),
+        /** sticker file name -> epoch millis it was imported / added to the app */
+        val importDates: Map<String, Long> = emptyMap()
     )
 
     private const val FILE_NAME = "sticker_meta.json"
@@ -95,18 +97,47 @@ object StickerMetaStore {
         commit(context, current.copy(assignments = assignments))
     }
 
+    /** Import date of [file]: the stored one, else the time in its name, else its modified time. */
+    fun importDateOf(file: File, meta: Meta = _meta.value): Long =
+        meta.importDates[file.name] ?: file.name
+            .removePrefix("zsticker_")
+            .removePrefix("rb_")
+            .substringBefore(".")
+            .toLongOrNull()?.takeIf { it > 1_000_000_000_000L }
+            ?: file.lastModified()
+
+    /** Sets the import date of [names] to [time] (used by legacy imports: date of the backup import). */
+    @Synchronized
+    fun setImportDates(context: Context, names: Collection<String>, time: Long) {
+        ensureLoaded(context)
+        val current = _meta.value
+        commit(context, current.copy(importDates = current.importDates + names.associateWith { time }))
+    }
+
+    /** Stores the resolved import date of every sticker so a backup carries them explicitly. */
+    @Synchronized
+    fun persistImportDates(context: Context, files: Collection<File>) {
+        ensureLoaded(context)
+        val current = _meta.value
+        val dates = files.associate { it.name to importDateOf(it, current) }
+        commit(context, current.copy(importDates = current.importDates + dates))
+    }
+
     /** Forgets stickers that were deleted. */
     @Synchronized
     fun forget(context: Context, names: Collection<String>) {
         ensureLoaded(context)
         val set = names.toSet()
         val current = _meta.value
-        if (current.favorites.none { it in set } && current.assignments.keys.none { it in set }) return
+        if (current.favorites.none { it in set } && current.assignments.keys.none { it in set } &&
+            current.importDates.keys.none { it in set }
+        ) return
         commit(
             context,
             current.copy(
                 favorites = current.favorites - set,
-                assignments = current.assignments.filterKeys { it !in set }
+                assignments = current.assignments.filterKeys { it !in set },
+                importDates = current.importDates.filterKeys { it !in set }
             )
         )
     }
@@ -116,7 +147,7 @@ object StickerMetaStore {
     fun pruneMissing(context: Context) {
         ensureLoaded(context)
         val current = _meta.value
-        val missing = (current.favorites + current.assignments.keys).filter { !File(context.filesDir, it).exists() }
+        val missing = (current.favorites + current.assignments.keys + current.importDates.keys).filter { !File(context.filesDir, it).exists() }
         if (missing.isNotEmpty()) forget(context, missing)
     }
 
@@ -140,7 +171,8 @@ object StickerMetaStore {
             Meta(
                 favorites = current.favorites + incoming.favorites,
                 folders = folders.values.toList(),
-                assignments = assignments
+                assignments = assignments,
+                importDates = current.importDates + incoming.importDates
             )
         )
     }
@@ -171,6 +203,7 @@ object StickerMetaStore {
             meta.folders.forEach { array.put(JSONObject().put("id", it.id).put("name", it.name)) }
         })
         put("assignments", JSONObject().also { o -> meta.assignments.forEach { (k, v) -> o.put(k, v) } })
+        put("import_dates", JSONObject().also { o -> meta.importDates.forEach { (k, v) -> o.put(k, v) } })
     }
 
     private fun parse(json: String): Meta {
@@ -190,6 +223,10 @@ object StickerMetaStore {
         root.optJSONObject("assignments")?.let { o ->
             o.keys().forEach { key -> assignments[key] = o.optString(key) }
         }
-        return Meta(favorites, folders, assignments.filterValues { id -> folders.any { it.id == id } })
+        val importDates = HashMap<String, Long>()
+        root.optJSONObject("import_dates")?.let { o ->
+            o.keys().forEach { key -> o.optLong(key, 0L).takeIf { it > 0 }?.let { importDates[key] = it } }
+        }
+        return Meta(favorites, folders, assignments.filterValues { id -> folders.any { it.id == id } }, importDates)
     }
 }

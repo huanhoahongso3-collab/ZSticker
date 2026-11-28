@@ -45,6 +45,8 @@ class StickerAdapter(
         private set
     private var selectedNames: Set<String> = emptySet()
     var onToggleSelect: ((File) -> Unit)? = null
+    /** Called when a date header is tapped during selection, with the sticker file names under it. */
+    var onToggleDate: ((List<String>) -> Unit)? = null
 
     fun setSelection(mode: Boolean, names: Set<String>) {
         selectionMode = mode
@@ -96,6 +98,23 @@ class StickerAdapter(
                 val headerHolder = holder as HeaderViewHolder
                 headerHolder.text.text = item.date
                 headerHolder.text.setTextColor(pal.onSecondaryContainer)
+                val dateSelecting = selectionMode && item.names.isNotEmpty()
+                val allSelected = dateSelecting && item.names.all { it in selectedNames }
+                headerHolder.check.visibility = if (dateSelecting) View.VISIBLE else View.GONE
+                headerHolder.check.background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    if (allSelected) {
+                        setColor(pal.primary)
+                    } else {
+                        setColor(ColorUtils.setAlphaComponent(pal.surface, 200))
+                        setStroke((2 * density).toInt(), pal.outline)
+                    }
+                }
+                headerHolder.check.setColorFilter(if (allSelected) pal.onPrimary else Color.TRANSPARENT)
+                headerHolder.itemView.setOnClickListener(
+                    if (dateSelecting) View.OnClickListener { onToggleDate?.invoke(item.names) } else null
+                )
+                headerHolder.itemView.isClickable = dateSelecting
                 headerHolder.text.background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 999f * density
@@ -196,6 +215,7 @@ class StickerAdapter(
 
     class HeaderViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val text: TextView = view.findViewById(R.id.headerText)
+        val check: ImageView = view.findViewById(R.id.headerCheck)
     }
 
     class StickerViewHolder(view: View) : RecyclerView.ViewHolder(view) {

@@ -172,6 +172,8 @@
         <item>横屏与折叠屏适配：优化系统栏边距、自适应网格，并在旋转时保留编辑器、GIF 裁剪和视频裁剪状态</item>
         <item>统一对话框复选框的 Material 配色，并通过 R8 深度优化安装包体积与性能</item>
         <item>主页右上角新增“选择”按钮，支持多选贴纸</item>
+        <item>导入日期：主页按导入日期徽章对贴纸分组；选择时点击日期即可选中当天所有贴纸</item>
+        <item>导入日期会保存到备份中（旧版备份使用其导入日期），备份还会记录应用构建号，来自更新版本的备份将被拒绝</item>
     </string-array>
     <string name="info_auto_live_gif_title">自动将实况照片转为 GIF</string>
     <string name="info_auto_live_gif_subtitle">导入实况照片时跳过提示和裁剪</string>
@@ -187,4 +189,5 @@
     <string name="info_trim_live_photo_title">裁剪实况照片</string>
     <string name="info_trim_live_photo_subtitle">转换前打开裁剪器；关闭则直接导入为 GIF</string>
     <string name="choose_action">选择</string>
+    <string name="import_backup_too_new">此备份由更新版本的 ZSticker 创建。请更新应用后再导入。</string>
 </resources>

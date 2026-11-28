@@ -30,6 +30,19 @@ object BackupHelper {
      */
     private const val LEGACY_PASSWORD = "zalonotfound"
 
+    /** Why the last [importBackup] failed; lets the UI tell "made by a newer app" from "not a backup". */
+    @Volatile
+    var lastImportTooNew: Boolean = false
+        private set
+
+    /** Build number (versionCode) of the running app. */
+    fun currentBuild(context: Context): Long = try {
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()
+    } catch (e: Exception) {
+        0L
+    }
+
     fun exportBackup(context: Context, outStream: OutputStream, type: String, onProgress: ((Float) -> Unit)? = null, isCancelled: () -> Boolean = { false }): Boolean {
         val tempFile = File(context.cacheDir, "export_temp.$EXTENSION")
         if (tempFile.exists()) tempFile.delete()
@@ -40,6 +53,7 @@ object BackupHelper {
 
             val metadata = JSONObject()
             metadata.put("version", 3)
+            metadata.put("build", currentBuild(context))
             metadata.put("type", type)
             metadata.put("export_date", SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date()))
             
@@ -67,6 +81,7 @@ object BackupHelper {
 
                 // Favorites / folders, and the originals behind background-removed stickers.
                 StickerMetaStore.ensureLoaded(context)
+                StickerMetaStore.persistImportDates(context, stickerFiles.toList())
                 val metaStoreFile = StickerMetaStore.file(context)
                 if (metaStoreFile.exists()) {
                     val p = ZipParameters(params)
@@ -146,6 +161,7 @@ object BackupHelper {
         isCancelled: () -> Boolean = { false },
         legacy: Boolean = false
     ): Boolean {
+        lastImportTooNew = false
         val tempFile = File(context.cacheDir, "import_temp.$EXTENSION")
         if (tempFile.exists()) tempFile.delete()
 
@@ -206,11 +222,20 @@ object BackupHelper {
                 return false
             }
 
+            // Reject backups made by a newer build than this one (older backups have no "build").
+            if (metadataJson.optLong("build", 0L) > currentBuild(context)) {
+                lastImportTooNew = true
+                extractDir.deleteRecursively()
+                tempFile.delete()
+                return false
+            }
+
             // Auto-discovery
             val imagesDir = File(extractDir, "images")
             val prefsDir = File(extractDir, "prefs")
 
             // Restore images
+            val importedNames = mutableListOf<String>()
             if (imagesDir.exists() && imagesDir.isDirectory) {
                 val metadataJson = JSONObject(metaFile.readText())
                 val timestamps = metadataJson.optJSONObject("timestamps")
@@ -224,6 +249,7 @@ object BackupHelper {
                         return false
                     }
                     val targetFile = File(context.filesDir, file.name)
+                    importedNames.add(file.name)
                     file.copyTo(targetFile, overwrite = true)
                     
                     // Restore original timestamp for chronological sorting
@@ -243,6 +269,10 @@ object BackupHelper {
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
+            }
+            // Legacy backups carry no import dates: the date of importing the backup is used.
+            if (legacy && importedNames.isNotEmpty()) {
+                StickerMetaStore.setImportDates(context, importedNames, System.currentTimeMillis())
             }
             File(extractDir, "originals").listFiles()?.forEach { original ->
                 original.copyTo(OriginalStore.file(context, original.name), overwrite = true)

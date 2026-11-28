@@ -86,12 +86,18 @@ class HomeFragment : Fragment() {
         val listener = requireActivity() as StickerAdapter.StickerListener
         stickerAdapter = StickerAdapter(listener)
         stickerAdapter.onToggleSelect = { file -> toggleSelection(file) }
+        stickerAdapter.onToggleDate = { names -> toggleDate(names) }
         batch = BatchActions(requireActivity() as BaseActivity)
 
         val widthDp = resources.configuration.screenWidthDp.takeIf { it > 0 }
             ?: (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
         val columns = (widthDp / 116f).toInt().coerceAtLeast(3)
-        binding.recyclerHome.layoutManager = GridLayoutManager(requireContext(), columns)
+        binding.recyclerHome.layoutManager = GridLayoutManager(requireContext(), columns).apply {
+            spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position: Int): Int =
+                    if (stickerAdapter.getItemViewType(position) == StickerAdapter.VIEW_TYPE_HEADER) columns else 1
+            }
+        }
         binding.recyclerHome.adapter = stickerAdapter
         binding.recyclerHome.itemAnimator = null
         binding.recyclerHome.enableStretchOverscroll()
@@ -344,6 +350,12 @@ class HomeFragment : Fragment() {
 
     private fun toggleSelection(file: File) {
         if (!selected.remove(file.name)) selected.add(file.name)
+        applySelectionState()
+    }
+
+    /** Selects every sticker of a date, or clears them all when they are already all selected. */
+    private fun toggleDate(names: List<String>) {
+        if (selected.containsAll(names)) selected.removeAll(names.toSet()) else selected.addAll(names)
         applySelectionState()
     }
 

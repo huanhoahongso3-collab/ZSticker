@@ -172,6 +172,8 @@
         <item>Landscape &amp; foldable support: improved window insets, adaptive grids, and preserved state in the editor, GIF cropper, and video trimmer</item>
         <item>Material Color consistency for dialog checkboxes, plus smaller and faster R8-optimized builds</item>
         <item>New Choose button at the top right in Home for multi-select (replacing Select in the sticker menu)</item>
+        <item>Import dates: Home now groups stickers under date badges showing when they were imported; tap a date while choosing to select all stickers from that day</item>
+        <item>Import dates are saved in backups (legacy backups use the date they are imported), and backups now record their app build so a backup from a newer version is rejected</item>
     </string-array>
     <string name="info_auto_live_gif_title">Auto-convert live photos to GIF</string>
     <string name="info_auto_live_gif_subtitle">Skip the prompt and trimmer when importing live photos</string>
@@ -187,4 +189,5 @@
     <string name="info_trim_live_photo_title">Trim live photos</string>
     <string name="info_trim_live_photo_subtitle">Open the trimmer before converting; turn off to straight-import as GIF</string>
     <string name="choose_action">Choose</string>
+    <string name="import_backup_too_new">This backup was made by a newer version of ZSticker. Update the app to import it.</string>
 </resources>

@@ -83,7 +83,13 @@ class FileActivity : BaseActivity() {
                 } else {
                     ToastUtils.showToast(
                         this,
-                        getString(if (legacy) R.string.not_a_backup_file else R.string.import_failed_hint)
+                        getString(
+                            when {
+                                BackupHelper.lastImportTooNew -> R.string.import_backup_too_new
+                                legacy -> R.string.not_a_backup_file
+                                else -> R.string.import_failed_hint
+                            }
+                        )
                     )
                 }
             }

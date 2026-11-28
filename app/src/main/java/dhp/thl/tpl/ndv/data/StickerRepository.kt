@@ -18,7 +18,8 @@ import java.util.Locale
 sealed interface StickerListItem {
     val stableId: String
 
-    data class Header(val date: String) : StickerListItem {
+    /** [names] lists the stickers under this header (Home only) so a tap can select them all. */
+    data class Header(val date: String, val names: List<String> = emptyList()) : StickerListItem {
         override val stableId: String = "header:$date"
     }
 
@@ -69,15 +70,27 @@ object StickerRepository {
                 } else {
                     filter
                 }
-                all.mapNotNull { sticker ->
+                val kept = all.mapNotNull { sticker ->
                     val favorite = sticker.file.name in meta.favorites
                     val keep = when (effective) {
                         HomeFilter.All -> true
                         HomeFilter.Favorites -> favorite
                         is HomeFilter.Folder -> meta.assignments[sticker.file.name] == effective.id
                     }
-                    if (keep) sticker.copy(isFavorite = favorite) else null
+                    if (keep) {
+                        sticker.copy(isFavorite = favorite, timestamp = StickerMetaStore.importDateOf(sticker.file, meta))
+                    } else {
+                        null
+                    }
+                }.sortedByDescending { it.timestamp }
+                // Group by import date, newest first, with a date header above each group.
+                val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+                val out = ArrayList<StickerListItem>(kept.size + 8)
+                kept.groupBy { sdf.format(Date(it.timestamp)) }.forEach { (date, group) ->
+                    out.add(StickerListItem.Header(date, group.map { it.file.name }))
+                    out.addAll(group)
                 }
+                out
             }.collect { _homeItems.value = it }
         }
     }
