@@ -62,7 +62,8 @@ fun BaseActivity.showPaneDialog(
 
     items.forEachIndexed { index, item ->
         val isDestructive = item.text == getString(R.string.delete) ||
-            item.text == getString(R.string.delete_history)
+            item.text == getString(R.string.delete_history) ||
+            item.text == getString(R.string.folder_delete)
         val isSelected = selectedIndex != -1 && index == selectedIndex
 
         val groupPos = when {

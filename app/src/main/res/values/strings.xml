@@ -172,8 +172,12 @@
         <item>Landscape &amp; foldable support: improved window insets, adaptive grids, and preserved state in the editor, GIF cropper, and video trimmer</item>
         <item>Material Color consistency for dialog checkboxes, plus smaller and faster R8-optimized builds</item>
         <item>New Choose button at the top right in Home for multi-select (replacing Select in the sticker menu)</item>
+    </string-array>
+    <string-array name="changelog_6_7_2">
         <item>Import dates: Home now groups stickers under date badges showing when they were imported; tap a date while choosing to select all stickers from that day</item>
-        <item>Import dates are saved in backups (legacy backups use the date they are imported), and backups now record their app build so a backup from a newer version is rejected</item>
+        <item>Import dates are saved in backups (legacy backups use the date they are imported), and each backup records the oldest app build that can import it</item>
+        <item>Trim video screen now follows your Material You colors everywhere</item>
+        <item>Edge-to-edge no longer uses deprecated Android 15 window APIs, plus a proper edit icon for renaming folders</item>
     </string-array>
     <string name="info_auto_live_gif_title">Auto-convert live photos to GIF</string>
     <string name="info_auto_live_gif_subtitle">Skip the prompt and trimmer when importing live photos</string>

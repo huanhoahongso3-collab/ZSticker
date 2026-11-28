@@ -172,8 +172,12 @@
         <item>Hỗ trợ màn hình ngang &amp; gập: cải thiện lề màn hình, lưới thích ứng và giữ nguyên trạng thái khi xoay trình chỉnh sửa, cắt GIF, cắt video</item>
         <item>Đồng bộ màu Material cho hộp kiểm trong hộp thoại, đồng thời tối ưu dung lượng và tốc độ bằng R8</item>
         <item>Nút Chọn mới ở góc trên bên phải Trang chủ để chọn nhiều nhãn dán</item>
+    </string-array>
+    <string-array name="changelog_6_7_2">
         <item>Ngày nhập: Trang chủ nhóm nhãn dán theo huy hiệu ngày nhập; khi chọn, nhấn vào ngày để chọn tất cả nhãn dán cùng ngày</item>
-        <item>Ngày nhập được lưu trong bản sao lưu (bản sao lưu cũ dùng ngày nhập bản sao lưu), và bản sao lưu ghi lại số bản dựng nên bản từ phiên bản mới hơn sẽ bị từ chối</item>
+        <item>Ngày nhập được lưu trong bản sao lưu (bản sao lưu cũ dùng ngày nhập bản sao lưu), và mỗi bản sao lưu ghi lại bản dựng ứng dụng cũ nhất có thể nhập nó</item>
+        <item>Màn hình cắt video giờ theo màu Material You ở mọi thành phần</item>
+        <item>Hiển thị tràn viền không còn dùng API cửa sổ lỗi thời của Android 15, thêm biểu tượng chỉnh sửa cho đổi tên thư mục</item>
     </string-array>
     <string name="info_auto_live_gif_title">Tự động chuyển Live Photo sang GIF</string>
     <string name="info_auto_live_gif_subtitle">Bỏ qua hộp thoại chọn và trình cắt khi nhập Live Photo</string>

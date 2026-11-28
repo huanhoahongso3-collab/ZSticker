@@ -135,7 +135,7 @@ class StickerActionsController(
         if (!isRecent) {
             options.add(OptionItem(R.drawable.ic_delete, activity.getString(R.string.delete)))
         } else {
-            options.add(OptionItem(R.drawable.ic_delete, activity.getString(R.string.delete_history)))
+            options.add(OptionItem(R.drawable.ic_delete_history, activity.getString(R.string.delete_history)))
         }
 
         activity.showPaneDialog(title, options) { which ->

@@ -301,7 +301,7 @@ class HomeFragment : Fragment() {
     private fun showFolderMenu(folder: StickerMetaStore.Folder) {
         val act = requireActivity() as BaseActivity
         val items = listOf(
-            OptionItem(R.drawable.ic_description, getString(R.string.folder_rename)),
+            OptionItem(R.drawable.ic_edit, getString(R.string.folder_rename)),
             OptionItem(R.drawable.ic_delete, getString(R.string.folder_delete))
         )
         act.showPaneDialog(folder.name, items) { which ->

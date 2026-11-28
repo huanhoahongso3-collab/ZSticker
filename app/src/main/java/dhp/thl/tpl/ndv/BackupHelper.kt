@@ -30,6 +30,14 @@ object BackupHelper {
      */
     private const val LEGACY_PASSWORD = "zalonotfound"
 
+    /**
+     * Oldest app build (versionCode) that can import a backup made by this build; written into every export
+     * as "min_build" and checked on import. Do NOT bump this with the app version: only raise it manually when
+     * a big change to the backup format/contents makes older apps unable to restore new backups correctly.
+     * (Note for AI assistants: leave this value alone unless the user explicitly asks to change it.)
+     */
+    const val MIN_IMPORT_BUILD = 6720L
+
     /** Why the last [importBackup] failed; lets the UI tell "made by a newer app" from "not a backup". */
     @Volatile
     var lastImportTooNew: Boolean = false
@@ -54,6 +62,7 @@ object BackupHelper {
             val metadata = JSONObject()
             metadata.put("version", 3)
             metadata.put("build", currentBuild(context))
+            metadata.put("min_build", MIN_IMPORT_BUILD)
             metadata.put("type", type)
             metadata.put("export_date", SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date()))
             
@@ -222,8 +231,10 @@ object BackupHelper {
                 return false
             }
 
-            // Reject backups made by a newer build than this one (older backups have no "build").
-            if (metadataJson.optLong("build", 0L) > currentBuild(context)) {
+            // Reject backups that need a newer app than this one. "min_build" is the oldest build allowed to
+            // import it; backups from before it existed fall back to the build that made them (or none).
+            val requiredBuild = metadataJson.optLong("min_build", metadataJson.optLong("build", 0L))
+            if (requiredBuild > currentBuild(context)) {
                 lastImportTooNew = true
                 extractDir.deleteRecursively()
                 tempFile.delete()

@@ -19,7 +19,7 @@ import dhp.thl.tpl.ndv.ui.theme.ExpressiveThemeManager
 
 /**
  * "What's new in this version" dialog. It lists what changed since the previous release (the
- * `changelog_6_7` string array; update it, and the title, for the next release) and is shown once after
+ * `changelog_6_7_2` string array; update it, and the title, for the next release) and is shown once after
  * an update. "Don't show again" turns the automatic dialog off for good; Options > What's new can always
  * open it manually.
  */
@@ -55,7 +55,7 @@ object WhatsNew {
         title.text = activity.getString(R.string.whats_new_title, versionName(activity))
         title.setTextColor(palette.onSurface)
 
-        activity.resources.getStringArray(R.array.changelog_6_7_1).forEach { item ->
+        activity.resources.getStringArray(R.array.changelog_6_7_2).forEach { item ->
             val bullet = SpannableString(item).apply {
                 setSpan(
                     BulletSpan((12 * density).toInt(), palette.primary, (3 * density).toInt()),

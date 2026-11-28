@@ -9,8 +9,6 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.SeekBar
-import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -54,13 +52,7 @@ class GifCropActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-        }
+        dhp.thl.tpl.ndv.ui.EdgeToEdgeCompat.enable(this)
         binding = ActivityGifCropBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
