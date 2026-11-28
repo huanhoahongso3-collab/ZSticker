@@ -87,8 +87,7 @@ class MainActivity : BaseActivity(), StickerAdapter.StickerListener {
             binding = binding,
             isVideoUri = { uri -> mediaImportManager.isVideoUri(uri) },
             cropLauncherProvider = { cropImage },
-            onStickerCreated = { bottomNavController.getHomeFragment()?.scrollToTop() },
-            onSelectRequested = { file -> bottomNavController.getHomeFragment()?.startSelection(file) }
+            onStickerCreated = { bottomNavController.getHomeFragment()?.scrollToTop() }
         )
 
         bottomNavController.setup()
@@ -97,12 +96,15 @@ class MainActivity : BaseActivity(), StickerAdapter.StickerListener {
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val home = bottomNavController.getHomeFragment()
-                if (home != null && home.isSelecting()) {
-                    home.exitSelection()
-                } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
-                    isEnabled = true
+                val recents = bottomNavController.getRecentsFragment()
+                when {
+                    home != null && home.isSelecting() -> home.exitSelection()
+                    recents != null && recents.isSelecting() -> recents.exitSelection()
+                    else -> {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                        isEnabled = true
+                    }
                 }
             }
         })
@@ -125,6 +127,12 @@ class MainActivity : BaseActivity(), StickerAdapter.StickerListener {
 
         binding.addButton.setOnClickListener {
             launchMediaPicker()
+        }
+        binding.btnChoose.setOnClickListener {
+            when (bottomNavController.currentTabId) {
+                R.id.nav_home -> bottomNavController.getHomeFragment()?.startSelectionMode()
+                R.id.nav_recents -> bottomNavController.getRecentsFragment()?.startSelectionMode()
+            }
         }
 
         // After an update, tell people what changed (once; "Don't show again" opts out for good).

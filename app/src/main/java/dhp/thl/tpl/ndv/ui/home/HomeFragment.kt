@@ -329,11 +329,10 @@ class HomeFragment : Fragment() {
 
     fun isSelecting(): Boolean = selecting
 
-    /** Enters selection mode with [file] already selected (from the long-press menu's "Select"). */
-    fun startSelection(file: File) {
+    /** Enters selection mode from the header "Choose" button. */
+    fun startSelectionMode() {
         selecting = true
         selected.clear()
-        selected.add(file.name)
         applySelectionState()
     }
 
@@ -345,14 +344,14 @@ class HomeFragment : Fragment() {
 
     private fun toggleSelection(file: File) {
         if (!selected.remove(file.name)) selected.add(file.name)
-        if (selected.isEmpty()) exitSelection() else applySelectionState()
+        applySelectionState()
     }
 
     private fun dropSelectionOfMissing(items: List<StickerListItem>) {
         if (!selecting) return
         val present = items.filterIsInstance<StickerListItem.Sticker>().map { it.file.name }.toSet()
         if (selected.retainAll(present)) {
-            if (selected.isEmpty()) exitSelection() else applySelectionState()
+            applySelectionState()
         }
     }
 
@@ -370,20 +369,30 @@ class HomeFragment : Fragment() {
             applySelectionState()
         }
         b.actFavorite.setOnClickListener {
-            batch.toggleFavorite(selectedFiles())
+            val files = selectedFiles()
+            if (files.isEmpty()) return@setOnClickListener
+            batch.toggleFavorite(files)
             exitSelection()
         }
         b.actFolder.setOnClickListener {
-            batch.moveToFolder(selectedFiles()) { exitSelection() }
+            val files = selectedFiles()
+            if (files.isEmpty()) return@setOnClickListener
+            batch.moveToFolder(files) { exitSelection() }
         }
         b.actBorder.setOnClickListener {
-            batch.addBorder(selectedFiles()) { exitSelection() }
+            val files = selectedFiles()
+            if (files.isEmpty()) return@setOnClickListener
+            batch.addBorder(files) { exitSelection() }
         }
         b.actExport.setOnClickListener {
-            batch.exportToGallery(selectedFiles()) { exitSelection() }
+            val files = selectedFiles()
+            if (files.isEmpty()) return@setOnClickListener
+            batch.exportToGallery(files) { exitSelection() }
         }
         b.actDelete.setOnClickListener {
-            batch.delete(selectedFiles()) { exitSelection() }
+            val files = selectedFiles()
+            if (files.isEmpty()) return@setOnClickListener
+            batch.delete(files) { exitSelection() }
         }
     }
 
@@ -392,12 +401,15 @@ class HomeFragment : Fragment() {
         stickerAdapter.setSelection(selecting, selected.toSet())
         b.selectionBar.visibility = if (selecting) View.VISIBLE else View.GONE
         b.selectionActions.visibility = if (selecting) View.VISIBLE else View.GONE
+        b.selectionActions.alpha = if (selected.isEmpty()) 0.55f else 1f
         b.chipScroll.visibility = if (selecting) View.INVISIBLE else View.VISIBLE
         b.txtSelectionCount.text = getString(R.string.selection_count, selected.size)
 
         // The floating navbar gives way to the action bar while selecting.
         activity?.findViewById<View>(R.id.floatingBottomRow)?.visibility =
             if (selecting) View.INVISIBLE else View.VISIBLE
+        activity?.findViewById<View>(R.id.btnChoose)?.visibility =
+            if (!selecting && StickerRepository.homeCount.value > 0) View.VISIBLE else View.GONE
 
         if (selecting) {
             val density = resources.displayMetrics.density

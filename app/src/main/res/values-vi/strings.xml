@@ -171,6 +171,7 @@
         <item>Nhập hoặc chia sẻ nhiều video cùng lúc và cắt lần lượt từng video</item>
         <item>Hỗ trợ màn hình ngang &amp; gập: cải thiện lề màn hình, lưới thích ứng và giữ nguyên trạng thái khi xoay trình chỉnh sửa, cắt GIF, cắt video</item>
         <item>Đồng bộ màu Material cho hộp kiểm trong hộp thoại, đồng thời tối ưu dung lượng và tốc độ bằng R8</item>
+        <item>Nút Chọn mới ở góc trên bên phải Trang chủ &amp; Gần đây để chọn nhiều nhãn dán (Xuất &amp; Xóa trong Gần đây)</item>
     </string-array>
     <string name="info_auto_live_gif_title">Tự động chuyển Live Photo sang GIF</string>
     <string name="info_auto_live_gif_subtitle">Bỏ qua hộp thoại chọn và trình cắt khi nhập Live Photo</string>
@@ -185,4 +186,5 @@
     <string name="live_photo_apply_next_time">Áp dụng cho lần sau</string>
     <string name="info_trim_live_photo_title">Cắt Live Photo</string>
     <string name="info_trim_live_photo_subtitle">Mở trình cắt trước khi chuyển; tắt để nhập thẳng thành GIF</string>
+    <string name="choose_action">Chọn</string>
 </resources>

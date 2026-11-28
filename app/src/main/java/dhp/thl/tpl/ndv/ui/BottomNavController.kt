@@ -55,6 +55,7 @@ class BottomNavController(
     fun setup() {
         enforceRoundedAddButton()
         ExpressiveMotion.attachPressSpring(binding.addButton, pressedScale = 0.90f)
+        ExpressiveMotion.attachPressSpring(binding.btnChoose, pressedScale = 0.94f)
         ExpressiveMotion.attachPressSpring(binding.navTabHome, pressedScale = 0.94f)
         ExpressiveMotion.attachPressSpring(binding.navTabRecents, pressedScale = 0.94f)
         ExpressiveMotion.attachPressSpring(binding.navTabOptions, pressedScale = 0.94f)
@@ -230,6 +231,8 @@ class BottomNavController(
                 } else {
                     binding.txtToolbarBadge.visibility = View.GONE
                 }
+                binding.btnChoose.visibility =
+                    if (count > 0 && getHomeFragment()?.isSelecting() != true) View.VISIBLE else View.GONE
             }
             R.id.nav_recents -> {
                 binding.txtToolbarTitle.text = activity.getString(R.string.nav_recents)
@@ -240,12 +243,17 @@ class BottomNavController(
                 } else {
                     binding.txtToolbarBadge.visibility = View.GONE
                 }
+                binding.btnChoose.visibility =
+                    if (count > 0 && getRecentsFragment()?.isSelecting() != true) View.VISIBLE else View.GONE
             }
             else -> {
                 binding.txtToolbarTitle.text = activity.getString(R.string.nav_options)
                 binding.txtToolbarBadge.visibility = View.GONE
+                binding.btnChoose.visibility = View.GONE
             }
         }
+        binding.btnChoose.backgroundTintList = ColorStateList.valueOf(palette.secondaryContainer)
+        binding.btnChoose.setTextColor(palette.onSecondaryContainer)
 
         binding.txtToolbarTitle.setTextColor(palette.onSurface)
         binding.txtToolbarBadge.setTextColor(palette.onSecondaryContainer)

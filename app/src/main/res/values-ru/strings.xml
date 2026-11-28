@@ -171,6 +171,7 @@
         <item>Импорт и отправка нескольких видео сразу с поочерёдной обрезкой</item>
         <item>Поддержка альбомной ориентации и складных экранов: адаптивная сетка, отступы и сохранение состояния в редакторе, обрезке GIF и видео</item>
         <item>Единый цвет Material для флажков в диалогах и глубокая оптимизация размера приложения с R8</item>
+        <item>Новая кнопка «Выбрать» в правом верхнем углу Главной и Недавних (в Недавних доступны экспорт и удаление)</item>
     </string-array>
     <string name="info_auto_live_gif_title">Автоконвертация живых фото в GIF</string>
     <string name="info_auto_live_gif_subtitle">Пропускать выбор и обрезку при импорте живых фото</string>
@@ -185,4 +186,5 @@
     <string name="live_photo_apply_next_time">Применить для следующего раза</string>
     <string name="info_trim_live_photo_title">Обрезать живые фото</string>
     <string name="info_trim_live_photo_subtitle">Открывать обрезку перед конвертацией; отключите для прямого импорта в GIF</string>
+    <string name="choose_action">Выбрать</string>
 </resources>

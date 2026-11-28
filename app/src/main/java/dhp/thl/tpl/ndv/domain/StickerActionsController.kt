@@ -53,8 +53,7 @@ class StickerActionsController(
     private val binding: ActivityMainBinding,
     private val isVideoUri: (Uri) -> Boolean,
     private val cropLauncherProvider: () -> ActivityResultLauncher<Intent>,
-    private val onStickerCreated: (() -> Unit)? = null,
-    private val onSelectRequested: ((File) -> Unit)? = null
+    private val onStickerCreated: (() -> Unit)? = null
 ) {
     private val mediaPipeBackgroundRemover by lazy { MediaPipeBackgroundRemover(activity) }
     private var isOperationCancelled = false
@@ -116,7 +115,6 @@ class StickerActionsController(
                 else OptionItem(R.drawable.ic_star, activity.getString(R.string.favorite_add))
             )
             options.add(OptionItem(R.drawable.ic_folder, activity.getString(R.string.move_to_folder)))
-            options.add(OptionItem(R.drawable.ic_check, activity.getString(R.string.select_action)))
         }
 
         if (!isRecent && !isAnimated) {
@@ -151,7 +149,6 @@ class StickerActionsController(
                         StickerMetaStore.assign(activity, listOf(fileName), folderId)
                     }
                 }
-                activity.getString(R.string.select_action) -> onSelectRequested?.invoke(File(activity.filesDir, fileName))
                 activity.getString(R.string.remove_bg) -> {
                     val onlineModeEnabled = activity.getSharedPreferences("settings", Context.MODE_PRIVATE)
                         .getBoolean("removebg_online_mode", false)
