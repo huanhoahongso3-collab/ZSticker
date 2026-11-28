@@ -243,8 +243,7 @@ class BottomNavController(
                 } else {
                     binding.txtToolbarBadge.visibility = View.GONE
                 }
-                binding.btnChoose.visibility =
-                    if (count > 0 && getRecentsFragment()?.isSelecting() != true) View.VISIBLE else View.GONE
+                binding.btnChoose.visibility = View.GONE
             }
             else -> {
                 binding.txtToolbarTitle.text = activity.getString(R.string.nav_options)

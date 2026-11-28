@@ -171,7 +171,7 @@
         <item>支持一次导入或分享多个视频并逐个裁剪</item>
         <item>横屏与折叠屏适配：优化系统栏边距、自适应网格，并在旋转时保留编辑器、GIF 裁剪和视频裁剪状态</item>
         <item>统一对话框复选框的 Material 配色，并通过 R8 深度优化安装包体积与性能</item>
-        <item>主页和最近使用右上角新增“选择”按钮，支持多选（最近使用中支持导出和删除）</item>
+        <item>主页右上角新增“选择”按钮，支持多选贴纸</item>
     </string-array>
     <string name="info_auto_live_gif_title">自动将实况照片转为 GIF</string>
     <string name="info_auto_live_gif_subtitle">导入实况照片时跳过提示和裁剪</string>

@@ -96,15 +96,12 @@ class MainActivity : BaseActivity(), StickerAdapter.StickerListener {
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val home = bottomNavController.getHomeFragment()
-                val recents = bottomNavController.getRecentsFragment()
-                when {
-                    home != null && home.isSelecting() -> home.exitSelection()
-                    recents != null && recents.isSelecting() -> recents.exitSelection()
-                    else -> {
-                        isEnabled = false
-                        onBackPressedDispatcher.onBackPressed()
-                        isEnabled = true
-                    }
+                if (home != null && home.isSelecting()) {
+                    home.exitSelection()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
                 }
             }
         })
@@ -129,9 +126,8 @@ class MainActivity : BaseActivity(), StickerAdapter.StickerListener {
             launchMediaPicker()
         }
         binding.btnChoose.setOnClickListener {
-            when (bottomNavController.currentTabId) {
-                R.id.nav_home -> bottomNavController.getHomeFragment()?.startSelectionMode()
-                R.id.nav_recents -> bottomNavController.getRecentsFragment()?.startSelectionMode()
+            if (bottomNavController.currentTabId == R.id.nav_home) {
+                bottomNavController.getHomeFragment()?.startSelectionMode()
             }
         }
 
