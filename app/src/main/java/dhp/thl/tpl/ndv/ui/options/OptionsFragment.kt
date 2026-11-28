@@ -191,7 +191,7 @@ class OptionsFragment : Fragment() {
             val modes = listOf(
                 OptionItem(R.drawable.ic_info, getString(R.string.live_photo_mode_ask)),
                 OptionItem(R.drawable.ic_import_image, getString(R.string.live_photo_mode_static)),
-                OptionItem(R.drawable.ic_view_full, getString(R.string.live_photo_mode_gif))
+                OptionItem(R.drawable.ic_motion_photos, getString(R.string.live_photo_mode_gif))
             )
             val selectedIndex = when (getLivePhotoMode(prefs)) {
                 "static" -> 1

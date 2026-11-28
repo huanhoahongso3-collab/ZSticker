@@ -376,7 +376,7 @@
                     android:layout_marginEnd="16dp"
                     android:contentDescription="@null"
                     android:padding="9dp"
-                    android:src="@drawable/ic_view_full" />
+                    android:src="@drawable/ic_motion_photos" />
 
                 <LinearLayout
                     android:layout_width="0dp"
