@@ -178,6 +178,7 @@
         <item>Import dates are saved in backups (legacy backups use the date they are imported), and each backup records the oldest app build that can import it</item>
         <item>Trim video screen now follows your Material You colors everywhere</item>
         <item>Edge-to-edge no longer uses deprecated Android 15 window APIs, plus a proper edit icon for renaming folders</item>
+            <item>Folder rename, license and background-removal warning now use matching icons from the rest of the app</item>
     </string-array>
     <string name="info_auto_live_gif_title">Auto-convert live photos to GIF</string>
     <string name="info_auto_live_gif_subtitle">Skip the prompt and trimmer when importing live photos</string>

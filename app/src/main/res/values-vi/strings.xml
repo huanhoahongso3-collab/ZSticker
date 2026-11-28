@@ -178,6 +178,7 @@
         <item>Ngày nhập được lưu trong bản sao lưu (bản sao lưu cũ dùng ngày nhập bản sao lưu), và mỗi bản sao lưu ghi lại bản dựng ứng dụng cũ nhất có thể nhập nó</item>
         <item>Màn hình cắt video giờ theo màu Material You ở mọi thành phần</item>
         <item>Hiển thị tràn viền không còn dùng API cửa sổ lỗi thời của Android 15, thêm biểu tượng chỉnh sửa cho đổi tên thư mục</item>
+            <item>Đổi tên thư mục, giấy phép và cảnh báo xóa nền giờ dùng biểu tượng đồng bộ với phần còn lại của ứng dụng</item>
     </string-array>
     <string name="info_auto_live_gif_title">Tự động chuyển Live Photo sang GIF</string>
     <string name="info_auto_live_gif_subtitle">Bỏ qua hộp thoại chọn và trình cắt khi nhập Live Photo</string>

@@ -178,6 +178,7 @@
         <item>导入日期会保存到备份中（旧版备份使用其导入日期），每个备份还会记录可导入它的最低应用构建号</item>
         <item>视频裁剪界面现在全面跟随 Material You 配色</item>
         <item>全面屏边到边显示不再使用 Android 15 已弃用的窗口 API，并为重命名文件夹添加编辑图标</item>
+            <item>重命名文件夹、许可证和去背景警告现使用与应用其他部分一致的图标</item>
     </string-array>
     <string name="info_auto_live_gif_title">自动将实况照片转为 GIF</string>
     <string name="info_auto_live_gif_subtitle">导入实况照片时跳过提示和裁剪</string>
