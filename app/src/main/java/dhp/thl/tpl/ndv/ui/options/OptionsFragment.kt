@@ -103,7 +103,7 @@ class OptionsFragment : Fragment() {
             binding.cardOnlineRemoveBg,
             binding.cardAutoCrop,
             binding.cardAutoResize,
-            binding.cardAutoLiveGif,
+            binding.cardLivePhotoMode,
             binding.cardLanguage,
             binding.cardFiles,
             binding.cardRemoveRecent,
@@ -186,12 +186,34 @@ class OptionsFragment : Fragment() {
             prefs.edit().putBoolean("auto_resize_share", isChecked).apply()
         }
 
-        binding.switchAutoLiveGif.isChecked = prefs.getBoolean("auto_live_photo_gif", false)
-        binding.cardAutoLiveGif.setOnClickListener {
-            binding.switchAutoLiveGif.isChecked = !binding.switchAutoLiveGif.isChecked
-        }
-        binding.switchAutoLiveGif.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean("auto_live_photo_gif", isChecked).apply()
+        updateLivePhotoModeText(getLivePhotoMode(prefs))
+        binding.cardLivePhotoMode.setOnClickListener {
+            val modes = listOf(
+                OptionItem(R.drawable.ic_info, getString(R.string.live_photo_mode_ask)),
+                OptionItem(R.drawable.ic_import_image, getString(R.string.live_photo_mode_static)),
+                OptionItem(R.drawable.ic_view_full, getString(R.string.live_photo_mode_gif))
+            )
+            val selectedIndex = when (getLivePhotoMode(prefs)) {
+                "static" -> 1
+                "gif" -> 2
+                else -> 0
+            }
+            hostActivity.showPaneDialog(
+                getString(R.string.info_live_photo_import_title),
+                modes,
+                selectedIndex
+            ) { which ->
+                val newMode = when (which) {
+                    1 -> "static"
+                    2 -> "gif"
+                    else -> "ask"
+                }
+                prefs.edit()
+                    .putString("live_photo_import_mode", newMode)
+                    .putBoolean("auto_live_photo_gif", newMode == "gif")
+                    .apply()
+                updateLivePhotoModeText(newMode)
+            }
         }
 
         // What's new in this version
@@ -365,7 +387,7 @@ class OptionsFragment : Fragment() {
         ExpressiveThemeManager.styleSegmentedCard(b.cardOnlineRemoveBg, GroupPosition.MIDDLE, palette)
         ExpressiveThemeManager.styleSegmentedCard(b.cardAutoCrop, GroupPosition.MIDDLE, palette)
         ExpressiveThemeManager.styleSegmentedCard(b.cardAutoResize, GroupPosition.MIDDLE, palette)
-        ExpressiveThemeManager.styleSegmentedCard(b.cardAutoLiveGif, GroupPosition.MIDDLE, palette)
+        ExpressiveThemeManager.styleSegmentedCard(b.cardLivePhotoMode, GroupPosition.MIDDLE, palette)
         ExpressiveThemeManager.styleSegmentedCard(b.cardLanguage, GroupPosition.BOTTOM, palette)
 
         // Group 2 Segmented Cards
@@ -397,7 +419,7 @@ class OptionsFragment : Fragment() {
             b.imgOnlineRemoveBg,
             b.imgAutoCrop,
             b.imgAutoResize,
-            b.imgAutoLiveGif,
+            b.imgLivePhotoMode,
             b.imgLanguage,
             b.imgFiles,
             b.imgVersion,
@@ -434,7 +456,7 @@ class OptionsFragment : Fragment() {
             b.titleOnlineRemoveBg,
             b.titleAutoCrop,
             b.titleAutoResize,
-            b.titleAutoLiveGif,
+            b.titleLivePhotoMode,
             b.titleLanguage,
             b.titleFiles,
             b.titleVersion,
@@ -450,7 +472,7 @@ class OptionsFragment : Fragment() {
             b.subtitleOnlineRemoveBg,
             b.subtitleAutoCrop,
             b.subtitleAutoResize,
-            b.subtitleAutoLiveGif,
+            b.txtCurrentLivePhotoMode,
             b.txtCurrentLanguage,
             b.txtVersion,
             b.subtitleWhatsNew,
@@ -464,7 +486,26 @@ class OptionsFragment : Fragment() {
         ExpressiveThemeManager.styleSwitch(b.switchOnlineRemoveBg, palette)
         ExpressiveThemeManager.styleSwitch(b.switchAutoCrop, palette)
         ExpressiveThemeManager.styleSwitch(b.switchAutoResize, palette)
-        ExpressiveThemeManager.styleSwitch(b.switchAutoLiveGif, palette)
+    }
+
+    private fun getLivePhotoMode(prefs: SharedPreferences): String {
+        return prefs.getString("live_photo_import_mode", null)
+            ?: if (prefs.getBoolean("auto_live_photo_gif", false)) "gif" else "ask"
+    }
+
+    private fun updateLivePhotoModeText(mode: String) {
+        val b = _binding ?: return
+        b.txtCurrentLivePhotoMode.text = when (mode) {
+            "static" -> getString(R.string.live_photo_mode_static)
+            "gif" -> getString(R.string.live_photo_mode_gif)
+            else -> getString(R.string.live_photo_mode_ask)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val prefs = requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
+        updateLivePhotoModeText(getLivePhotoMode(prefs))
     }
 
     override fun onDestroyView() {

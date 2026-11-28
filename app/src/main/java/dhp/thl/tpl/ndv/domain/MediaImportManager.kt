@@ -7,8 +7,10 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.MimeTypeMap
+import android.widget.FrameLayout
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultLauncher
+import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.gowtham.library.utils.TrimType
 import com.gowtham.library.utils.TrimVideo
@@ -316,19 +318,31 @@ class MediaImportManager(
                 return@thread
             }
 
-            val autoLiveGif = activity.getSharedPreferences("settings", Context.MODE_PRIVATE)
-                .getBoolean("auto_live_photo_gif", false)
+            val prefs = activity.getSharedPreferences("settings", Context.MODE_PRIVATE)
+            val liveMode = prefs.getString("live_photo_import_mode", null)
+                ?: if (prefs.getBoolean("auto_live_photo_gif", false)) "gif" else "ask"
 
-            if (autoLiveGif) {
-                autoConvertLivePhotosSync(livePhotoUris, intentMimeType)
-                if (videoUris.isNotEmpty()) {
-                    activity.runOnUiThread {
-                        enqueueAndStartVideos(videoUris.map { VideoJob(it, isLivePhoto = false) })
+            when (liveMode) {
+                "gif" -> {
+                    autoConvertLivePhotosSync(livePhotoUris, intentMimeType)
+                    if (videoUris.isNotEmpty()) {
+                        activity.runOnUiThread {
+                            enqueueAndStartVideos(videoUris.map { VideoJob(it, isLivePhoto = false) })
+                        }
                     }
                 }
-            } else {
-                activity.runOnUiThread {
-                    showLivePhotoChoiceDialog(livePhotoUris, videoUris, intentMimeType)
+                "static" -> {
+                    importNormalImagesSync(livePhotoUris, intentMimeType)
+                    if (videoUris.isNotEmpty()) {
+                        activity.runOnUiThread {
+                            enqueueAndStartVideos(videoUris.map { VideoJob(it, isLivePhoto = false) })
+                        }
+                    }
+                }
+                else -> {
+                    activity.runOnUiThread {
+                        showLivePhotoChoiceDialog(livePhotoUris, videoUris, intentMimeType)
+                    }
                 }
             }
         }
@@ -456,13 +470,38 @@ class MediaImportManager(
     ) {
         if (activity.isFinishing || activity.isDestroyed) return
 
+        val density = activity.resources.displayMetrics.density
+        val padH = (20 * density).toInt()
+        val padTop = (4 * density).toInt()
+        val applyNextCheckBox = MaterialCheckBox(activity).apply {
+            setText(R.string.live_photo_apply_next_time)
+            isChecked = false
+        }
+        val container = FrameLayout(activity).apply {
+            setPadding(padH, padTop, padH, 0)
+            addView(applyNextCheckBox)
+        }
+
         MaterialAlertDialogBuilder(activity)
             .setTitle(activity.getString(R.string.live_photo_dialog_title, livePhotoUris.size))
             .setMessage(activity.getString(R.string.live_photo_dialog_message))
+            .setView(container)
             .setPositiveButton(R.string.live_photo_import_as_gif) { _, _ ->
+                if (applyNextCheckBox.isChecked) {
+                    activity.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
+                        .putString("live_photo_import_mode", "gif")
+                        .putBoolean("auto_live_photo_gif", true)
+                        .apply()
+                }
                 extractAndQueueLivePhotos(livePhotoUris, videoUris)
             }
             .setNegativeButton(R.string.live_photo_import_as_normal) { _, _ ->
+                if (applyNextCheckBox.isChecked) {
+                    activity.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
+                        .putString("live_photo_import_mode", "static")
+                        .putBoolean("auto_live_photo_gif", false)
+                        .apply()
+                }
                 thread {
                     importNormalImagesSync(livePhotoUris, intentMimeType)
                     if (videoUris.isNotEmpty()) {

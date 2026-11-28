@@ -184,4 +184,9 @@
     <string name="live_photo_dialog_message">Импортировать как обычные фото или преобразовать живые фото в GIF?</string>
     <string name="live_photo_import_as_gif">Импортировать как живое фото (GIF)</string>
     <string name="live_photo_import_as_normal">Импортировать как обычное фото</string>
+    <string name="info_live_photo_import_title">Как импортировать живые фото</string>
+    <string name="live_photo_mode_ask">Всегда спрашивать</string>
+    <string name="live_photo_mode_static">Всегда импортировать как обычное фото</string>
+    <string name="live_photo_mode_gif">Всегда импортировать как GIF</string>
+    <string name="live_photo_apply_next_time">Применить для следующего раза</string>
 </resources>

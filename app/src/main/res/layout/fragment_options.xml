@@ -348,9 +348,9 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Auto-convert Live Photos to GIF (MIDDLE) -->
+        <!-- How to import live photos (MIDDLE) -->
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardAutoLiveGif"
+            android:id="@+id/cardLivePhotoMode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
@@ -369,7 +369,7 @@
                 android:padding="16dp">
 
                 <ImageView
-                    android:id="@+id/imgAutoLiveGif"
+                    android:id="@+id/imgLivePhotoMode"
                     android:layout_width="42dp"
                     android:layout_height="42dp"
                     android:layout_gravity="center_vertical"
@@ -381,35 +381,27 @@
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="12dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
                     <TextView
-                        android:id="@+id/titleAutoLiveGif"
+                        android:id="@+id/titleLivePhotoMode"
                         style="@style/TextAppearance.Material3.TitleMedium"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:includeFontPadding="false"
-                        android:text="@string/info_auto_live_gif_title"
+                        android:text="@string/info_live_photo_import_title"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/subtitleAutoLiveGif"
+                        android:id="@+id/txtCurrentLivePhotoMode"
                         style="@style/TextAppearance.Material3.BodySmall"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:includeFontPadding="false"
-                        android:text="@string/info_auto_live_gif_subtitle" />
+                        android:text="@string/live_photo_mode_ask" />
                 </LinearLayout>
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchAutoLiveGif"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@android:color/transparent"
-                    app:thumbIcon="@drawable/ic_switch_thumb" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
