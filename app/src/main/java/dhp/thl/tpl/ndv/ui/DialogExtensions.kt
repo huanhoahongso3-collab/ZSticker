@@ -9,12 +9,14 @@ import android.graphics.drawable.RippleDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.TextView
+import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.button.MaterialButton
@@ -236,6 +238,22 @@ private fun AlertDialog.applyExpressiveWindowChrome(context: Context, palette: E
 
     findViewById<TextView>(androidx.appcompat.R.id.alertTitle)?.setTextColor(palette.onSurface)
     findViewById<TextView>(android.R.id.message)?.setTextColor(palette.onSurfaceVariant)
+
+    val compoundTint = ColorStateList(
+        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+        intArrayOf(palette.primary, palette.onSurfaceVariant)
+    )
+    fun styleCompoundButtons(view: View?) {
+        if (view is CompoundButton) {
+            view.buttonTintList = compoundTint
+            view.setTextColor(palette.onSurface)
+        } else if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                styleCompoundButtons(view.getChildAt(i))
+            }
+        }
+    }
+    styleCompoundButtons(window?.decorView)
 }
 
 fun AlertDialog.showMonetDialog(context: Context) {
