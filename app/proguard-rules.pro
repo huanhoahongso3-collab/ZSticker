@@ -1,30 +1,40 @@
-# Add project specific ProGuard rules here.
-# By default, the flags in this file are appended to flags specified
-# in /path/to/android-sdk/tools/proguard/proguard-android.txt
-# You can edit the include path and order by changing the proguardFiles
-# directive in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools-proguard.html
+# ------------------------------------------------------------------------------
+# R8 Full-Mode Aggressive Optimization Rules
+# ------------------------------------------------------------------------------
+-optimizationpasses 5
+-allowaccessmodification
+-repackageclasses 'z'
+-mergeinterfacesaggressively
 
-# Add any custom rules here that might be needed for your specific libraries.
+# Strip debug/verbose/info logs in release builds
+-assumenosideeffects class android.util.Log {
+    public static boolean isLoggable(java.lang.String, int);
+    public static int v(...);
+    public static int i(...);
+    public static int d(...);
+}
+
+# Preserve stack frame and generic metadata required by Flogger caller-finder & Gson in R8 Full Mode
+-keepattributes SourceFile,LineNumberTable,InnerClasses,EnclosingMethod,Signature,*Annotation*
+-renamesourcefileattribute SourceFile
 
 # Glide rules
 -keep public class com.github.bumptech.glide.GeneratedAppGlideModuleImpl { *; }
 -keep public class com.github.bumptech.glide.GeneratedRequestManagerFactory { *; }
 
-# Preserve stack frame and generic metadata required by Flogger caller-finder & Gson in R8 Full Mode
--keepattributes SourceFile,LineNumberTable,InnerClasses,EnclosingMethod,Signature,Annotation
-
-# MediaPipe & Protobuf rules (needed for JNI/native methods and R8 Full Mode)
--keep class com.google.mediapipe.** { *; }
--keepclassmembers class com.google.mediapipe.** { *; }
--keep interface com.google.mediapipe.** { *; }
+# MediaPipe & Protobuf rules (scoped to JNI/native & ImageSegmenter instead of keeping all unused MediaPipe tasks)
+-keepclasseswithmembers class com.google.mediapipe.** {
+    native <methods>;
+}
+-keep class com.google.mediapipe.framework.** { *; }
+-keep class com.google.mediapipe.tasks.core.** { *; }
+-keep class com.google.mediapipe.tasks.vision.imagesegmenter.** { *; }
+-keep class com.google.mediapipe.tasks.vision.core.** { *; }
 -keep class com.google.mediapipe.proto.** { *; }
--keep class com.google.android.gms.tasks.** { *; }
--keep class com.google.protobuf.** { *; }
--keepclassmembers class com.google.protobuf.** { *; }
--keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite { *; }
+-keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite {
+    <fields>;
+    <init>(...);
+}
 
 # Flogger does its own caller-class stack walking internally; if R8 strips
 # or renames it, MediaPipe's Graph.<clinit> crashes with
@@ -33,9 +43,15 @@
 -keep class com.google.common.flogger.** { *; }
 -keepclassmembers class com.google.common.flogger.** { *; }
 
-# Gson models under AGP 9 strictFullModeForKeepRules
--keep class com.google.gson.** { *; }
--keepclassmembers class com.gowtham.library.utils.** { <fields>; <init>(...); }
+# Gson models under R8 Full Mode
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+-keepclassmembers class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
+-keepclassmembers class com.gowtham.library.utils.TrimVideoOptions { *; }
+-keepclassmembers class com.gowtham.library.utils.CompressOption { *; }
+-keep class com.gowtham.library.utils.TrimType { *; }
 
 # Fix R8 missing class errors
 -dontwarn com.google.mediapipe.proto.**
@@ -47,22 +63,9 @@
 -dontwarn okhttp3.**
 -dontwarn okio.**
 -dontwarn com.yalantis.ucrop.**
+-dontwarn com.gowtham.library.**
 
-# Support libraries
--keep class androidx.appcompat.widget.** { *; }
--keep class com.google.android.material.** { *; }
-
-# Keep ViewBinding & Multi-Screen Fragment classes
--keep class **.databinding.** { *; }
--keepclassmembers class **.databinding.** {
-    public static ** inflate(...);
-    public static ** bind(...);
-}
+# Keep custom Fragments instantiated by FragmentManager
 -keep public class dhp.thl.tpl.ndv.ui.** extends androidx.fragment.app.Fragment {
     public <init>();
 }
-
-# Android-video-trimmer
--dontwarn com.gowtham.library**
--keep class com.gowtham.library** { *; }
--keep interface com.gowtham.library** { *; }

@@ -88,12 +88,27 @@ class HomeFragment : Fragment() {
         stickerAdapter.onToggleSelect = { file -> toggleSelection(file) }
         batch = BatchActions(requireActivity() as BaseActivity)
 
-        val dm = resources.displayMetrics
-        val columns = (dm.widthPixels / dm.density / 116f).toInt().coerceAtLeast(3)
+        val widthDp = resources.configuration.screenWidthDp.takeIf { it > 0 }
+            ?: (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
+        val columns = (widthDp / 116f).toInt().coerceAtLeast(3)
         binding.recyclerHome.layoutManager = GridLayoutManager(requireContext(), columns)
         binding.recyclerHome.adapter = stickerAdapter
         binding.recyclerHome.itemAnimator = null
         binding.recyclerHome.enableStretchOverscroll()
+
+        if (savedInstanceState != null) {
+            selecting = savedInstanceState.getBoolean("home_selecting", false)
+            savedInstanceState.getStringArrayList("home_selected")?.let {
+                selected.clear()
+                selected.addAll(it)
+            }
+            if (selecting && selected.isNotEmpty()) {
+                applySelectionState()
+            } else {
+                selecting = false
+                selected.clear()
+            }
+        }
 
         ExpressiveMotion.attachPressSpring(binding.btnEmptyAddSticker, pressedScale = 0.94f)
         binding.btnEmptyAddSticker.setOnClickListener {
@@ -381,6 +396,14 @@ class HomeFragment : Fragment() {
             (b.selectionActions.layoutParams as FrameLayout.LayoutParams).bottomMargin =
                 navBottom + (16 * density).toInt()
             b.selectionActions.requestLayout()
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("home_selecting", selecting)
+        if (selected.isNotEmpty()) {
+            outState.putStringArrayList("home_selected", ArrayList(selected))
         }
     }
 

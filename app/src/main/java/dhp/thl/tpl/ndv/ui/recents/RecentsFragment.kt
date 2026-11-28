@@ -56,8 +56,9 @@ class RecentsFragment : Fragment() {
         val listener = requireActivity() as StickerAdapter.StickerListener
         recentsAdapter = StickerAdapter(listener)
 
-        val dm = resources.displayMetrics
-        val columns = (dm.widthPixels / dm.density / 116f).toInt().coerceAtLeast(3)
+        val widthDp = resources.configuration.screenWidthDp.takeIf { it > 0 }
+            ?: (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
+        val columns = (widthDp / 116f).toInt().coerceAtLeast(3)
         binding.recyclerRecents.layoutManager = GridLayoutManager(requireContext(), columns).apply {
             spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
                 override fun getSpanSize(position: Int): Int {
