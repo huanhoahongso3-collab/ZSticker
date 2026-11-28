@@ -142,9 +142,9 @@ class StickerAdapter(
                     stickerHolder.badgeFavorite.visibility = View.GONE
                 }
 
-                // Selection check + scrim (Home grid only)
-                val selecting = selectionMode && !item.isRecent
-                val selected = selecting && file.name in selectedNames
+                // Selection check + scrim
+                val selecting = selectionMode
+                val selected = selecting && (file.name in selectedNames || file.absolutePath in selectedNames)
                 stickerHolder.selectScrim.visibility = if (selected) View.VISIBLE else View.GONE
                 stickerHolder.selectScrim.setBackgroundColor(ColorUtils.setAlphaComponent(pal.primary, 70))
                 if (selecting) {

@@ -193,8 +193,7 @@ class RecentsFragment : Fragment() {
 
     private fun applySelectionState() {
         val b = _binding ?: return
-        val selectedNames = selected.map { File(it).name }.toSet()
-        recentsAdapter.setSelection(selecting, selectedNames)
+        recentsAdapter.setSelection(selecting, selected.toSet())
         b.selectionBar.visibility = if (selecting) View.VISIBLE else View.GONE
         b.selectionActions.visibility = if (selecting) View.VISIBLE else View.GONE
         b.selectionActions.alpha = if (selected.isEmpty()) 0.55f else 1f
