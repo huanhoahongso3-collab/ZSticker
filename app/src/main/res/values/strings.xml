@@ -189,4 +189,6 @@
     <string name="live_photo_mode_static">Always import as static</string>
     <string name="live_photo_mode_gif">Always import as GIF</string>
     <string name="live_photo_apply_next_time">Apply this for next time</string>
+    <string name="info_trim_live_photo_title">Trim live photos</string>
+    <string name="info_trim_live_photo_subtitle">Open the trimmer before converting; turn off to straight-import as GIF</string>
 </resources>

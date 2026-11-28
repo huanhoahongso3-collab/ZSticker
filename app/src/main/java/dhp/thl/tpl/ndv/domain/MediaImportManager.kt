@@ -322,12 +322,20 @@ class MediaImportManager(
             val liveMode = prefs.getString("live_photo_import_mode", null)
                 ?: if (prefs.getBoolean("auto_live_photo_gif", false)) "gif" else "ask"
 
+            val trimLivePhoto = prefs.getBoolean("trim_live_photo", true)
+
             when (liveMode) {
                 "gif" -> {
-                    autoConvertLivePhotosSync(livePhotoUris, intentMimeType)
-                    if (videoUris.isNotEmpty()) {
+                    if (trimLivePhoto) {
                         activity.runOnUiThread {
-                            enqueueAndStartVideos(videoUris.map { VideoJob(it, isLivePhoto = false) })
+                            extractAndQueueLivePhotos(livePhotoUris, videoUris)
+                        }
+                    } else {
+                        autoConvertLivePhotosSync(livePhotoUris, intentMimeType)
+                        if (videoUris.isNotEmpty()) {
+                            activity.runOnUiThread {
+                                enqueueAndStartVideos(videoUris.map { VideoJob(it, isLivePhoto = false) })
+                            }
                         }
                     }
                 }
@@ -487,13 +495,25 @@ class MediaImportManager(
             .setMessage(activity.getString(R.string.live_photo_dialog_message))
             .setView(container)
             .setPositiveButton(R.string.live_photo_import_as_gif) { _, _ ->
+                val prefs = activity.getSharedPreferences("settings", Context.MODE_PRIVATE)
                 if (applyNextCheckBox.isChecked) {
-                    activity.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
+                    prefs.edit()
                         .putString("live_photo_import_mode", "gif")
                         .putBoolean("auto_live_photo_gif", true)
                         .apply()
                 }
-                extractAndQueueLivePhotos(livePhotoUris, videoUris)
+                if (prefs.getBoolean("trim_live_photo", true)) {
+                    extractAndQueueLivePhotos(livePhotoUris, videoUris)
+                } else {
+                    thread {
+                        autoConvertLivePhotosSync(livePhotoUris, intentMimeType)
+                        if (videoUris.isNotEmpty()) {
+                            activity.runOnUiThread {
+                                enqueueAndStartVideos(videoUris.map { VideoJob(it, isLivePhoto = false) })
+                            }
+                        }
+                    }
+                }
             }
             .setNegativeButton(R.string.live_photo_import_as_normal) { _, _ ->
                 if (applyNextCheckBox.isChecked) {

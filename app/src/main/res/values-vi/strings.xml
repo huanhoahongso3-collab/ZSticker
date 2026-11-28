@@ -189,4 +189,6 @@
     <string name="live_photo_mode_static">Luôn nhập dạng ảnh tĩnh</string>
     <string name="live_photo_mode_gif">Luôn nhập dạng GIF</string>
     <string name="live_photo_apply_next_time">Áp dụng cho lần sau</string>
+    <string name="info_trim_live_photo_title">Cắt Live Photo</string>
+    <string name="info_trim_live_photo_subtitle">Mở trình cắt trước khi chuyển; tắt để nhập thẳng thành GIF</string>
 </resources>

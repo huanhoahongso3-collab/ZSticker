@@ -189,4 +189,6 @@
     <string name="live_photo_mode_static">始终作为静态照片导入</string>
     <string name="live_photo_mode_gif">始终作为 GIF 导入</string>
     <string name="live_photo_apply_next_time">下次也使用此选择</string>
+    <string name="info_trim_live_photo_title">裁剪实况照片</string>
+    <string name="info_trim_live_photo_subtitle">转换前打开裁剪器；关闭则直接导入为 GIF</string>
 </resources>

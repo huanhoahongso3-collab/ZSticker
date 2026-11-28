@@ -189,4 +189,6 @@
     <string name="live_photo_mode_static">Всегда импортировать как обычное фото</string>
     <string name="live_photo_mode_gif">Всегда импортировать как GIF</string>
     <string name="live_photo_apply_next_time">Применить для следующего раза</string>
+    <string name="info_trim_live_photo_title">Обрезать живые фото</string>
+    <string name="info_trim_live_photo_subtitle">Открывать обрезку перед конвертацией; отключите для прямого импорта в GIF</string>
 </resources>

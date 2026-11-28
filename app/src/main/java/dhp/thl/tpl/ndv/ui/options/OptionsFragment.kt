@@ -104,6 +104,7 @@ class OptionsFragment : Fragment() {
             binding.cardAutoCrop,
             binding.cardAutoResize,
             binding.cardLivePhotoMode,
+            binding.cardTrimLivePhoto,
             binding.cardLanguage,
             binding.cardFiles,
             binding.cardRemoveRecent,
@@ -214,6 +215,14 @@ class OptionsFragment : Fragment() {
                     .apply()
                 updateLivePhotoModeText(newMode)
             }
+        }
+
+        binding.switchTrimLivePhoto.isChecked = prefs.getBoolean("trim_live_photo", true)
+        binding.cardTrimLivePhoto.setOnClickListener {
+            binding.switchTrimLivePhoto.isChecked = !binding.switchTrimLivePhoto.isChecked
+        }
+        binding.switchTrimLivePhoto.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean("trim_live_photo", isChecked).apply()
         }
 
         // What's new in this version
@@ -388,6 +397,7 @@ class OptionsFragment : Fragment() {
         ExpressiveThemeManager.styleSegmentedCard(b.cardAutoCrop, GroupPosition.MIDDLE, palette)
         ExpressiveThemeManager.styleSegmentedCard(b.cardAutoResize, GroupPosition.MIDDLE, palette)
         ExpressiveThemeManager.styleSegmentedCard(b.cardLivePhotoMode, GroupPosition.MIDDLE, palette)
+        ExpressiveThemeManager.styleSegmentedCard(b.cardTrimLivePhoto, GroupPosition.MIDDLE, palette)
         ExpressiveThemeManager.styleSegmentedCard(b.cardLanguage, GroupPosition.BOTTOM, palette)
 
         // Group 2 Segmented Cards
@@ -420,6 +430,7 @@ class OptionsFragment : Fragment() {
             b.imgAutoCrop,
             b.imgAutoResize,
             b.imgLivePhotoMode,
+            b.imgTrimLivePhoto,
             b.imgLanguage,
             b.imgFiles,
             b.imgVersion,
@@ -457,6 +468,7 @@ class OptionsFragment : Fragment() {
             b.titleAutoCrop,
             b.titleAutoResize,
             b.titleLivePhotoMode,
+            b.titleTrimLivePhoto,
             b.titleLanguage,
             b.titleFiles,
             b.titleVersion,
@@ -473,6 +485,7 @@ class OptionsFragment : Fragment() {
             b.subtitleAutoCrop,
             b.subtitleAutoResize,
             b.txtCurrentLivePhotoMode,
+            b.subtitleTrimLivePhoto,
             b.txtCurrentLanguage,
             b.txtVersion,
             b.subtitleWhatsNew,
@@ -486,6 +499,7 @@ class OptionsFragment : Fragment() {
         ExpressiveThemeManager.styleSwitch(b.switchOnlineRemoveBg, palette)
         ExpressiveThemeManager.styleSwitch(b.switchAutoCrop, palette)
         ExpressiveThemeManager.styleSwitch(b.switchAutoResize, palette)
+        ExpressiveThemeManager.styleSwitch(b.switchTrimLivePhoto, palette)
     }
 
     private fun getLivePhotoMode(prefs: SharedPreferences): String {
