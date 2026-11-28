@@ -165,18 +165,12 @@
     <string name="whats_new_card_title">What’s new</string>
     <string name="whats_new_card_subtitle">Changes in this version</string>
     <string name="whats_new_got_it">Got it</string>
-    <string-array name="changelog_6_7">
-        <item>Favorites and folders: star stickers and filter the Home grid with All, Favorites and folder chips</item>
-        <item>Select several stickers at once to favorite, move, add a border, export or delete them</item>
-        <item>New sticker editor: eraser, a restore brush that brings back removed background, drawing and text, with undo and redo</item>
-        <item>Crop GIFs while they play, with a timeline, play/pause and aspect presets</item>
-        <item>Import short videos with a live trimmer and turn them into GIF stickers</item>
-        <item>Backups are now .zsticker files without a password; backups from older versions open with Import legacy backup</item>
-        <item>Auto-crop and auto-resize options for background removal and sharing</item>
-        <item>Material 3 Expressive redesign: floating navigation bar, rounded add button and smoother tab animations</item>
-        <item>Fixes: GIF encoding crash, video import, language flags and Play Console warnings</item>
-        <item>Live photos: choose to import as normal photos or convert to GIFs, with an auto-convert option in Settings</item>
-        <item>Import or share multiple videos at once and trim them one by one</item>
+    <string-array name="changelog_6_7_1">
+        <item>Live photos: import as static photos or convert to GIFs, with a 3-way setting (Always ask, Always static, Always GIF) and "Apply this for next time" option</item>
+        <item>Straight live photo GIF import: toggle "Trim live photos" in Settings to skip the trimmer and convert the full clip directly</item>
+        <item>Import or share multiple videos at once and trim them sequentially with progress headers</item>
+        <item>Landscape &amp; foldable support: improved window insets, adaptive grids, and preserved state in the editor, GIF cropper, and video trimmer</item>
+        <item>Material Color consistency for dialog checkboxes, plus smaller and faster R8-optimized builds</item>
     </string-array>
     <string name="info_auto_live_gif_title">Auto-convert live photos to GIF</string>
     <string name="info_auto_live_gif_subtitle">Skip the prompt and trimmer when importing live photos</string>

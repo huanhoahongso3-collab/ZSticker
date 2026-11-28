@@ -55,7 +55,7 @@ object WhatsNew {
         title.text = activity.getString(R.string.whats_new_title, versionName(activity))
         title.setTextColor(palette.onSurface)
 
-        activity.resources.getStringArray(R.array.changelog_6_7).forEach { item ->
+        activity.resources.getStringArray(R.array.changelog_6_7_1).forEach { item ->
             val bullet = SpannableString(item).apply {
                 setSpan(
                     BulletSpan((12 * density).toInt(), palette.primary, (3 * density).toInt()),

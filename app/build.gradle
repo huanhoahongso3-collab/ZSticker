@@ -10,8 +10,8 @@ android {
         applicationId 'dhp.thl.tpl.ndv'
         minSdk 29
         targetSdk 37
-        versionCode 6700
-        versionName '6.7'
+        versionCode 6710
+        versionName '6.7.1'
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
