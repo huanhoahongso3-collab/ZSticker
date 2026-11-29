@@ -179,6 +179,7 @@
         <item>Màn hình cắt video giờ theo màu Material You ở mọi thành phần</item>
         <item>Hiển thị tràn viền không còn dùng API cửa sổ lỗi thời của Android 15, thêm biểu tượng chỉnh sửa cho đổi tên thư mục</item>
             <item>Đổi tên thư mục, Có gì mới và cảnh báo xóa nền giờ có biểu tượng phù hợp, đồng bộ với ứng dụng</item>
+            <item>Làm mới biểu tượng trong màn hình Nhập/Xuất</item>
     </string-array>
     <string name="info_auto_live_gif_title">Tự động chuyển Live Photo sang GIF</string>
     <string name="info_auto_live_gif_subtitle">Bỏ qua hộp thoại chọn và trình cắt khi nhập Live Photo</string>

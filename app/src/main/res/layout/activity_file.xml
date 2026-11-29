@@ -99,7 +99,7 @@
                         android:layout_height="42dp"
                         android:layout_marginEnd="16dp"
                         android:padding="9dp"
-                        android:src="@drawable/ic_import"
+                        android:src="@drawable/ic_backup_import"
                         android:contentDescription="@null" />
 
                     <LinearLayout
@@ -157,7 +157,7 @@
                         android:layout_marginEnd="16dp"
                         android:contentDescription="@null"
                         android:padding="9dp"
-                        android:src="@drawable/ic_import_history" />
+                        android:src="@drawable/ic_backup_legacy" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -220,7 +220,7 @@
                             android:layout_height="42dp"
                             android:layout_marginEnd="16dp"
                             android:padding="9dp"
-                            android:src="@drawable/ic_export"
+                            android:src="@drawable/ic_backup_export"
                             android:contentDescription="@null" />
 
                         <LinearLayout
@@ -280,7 +280,7 @@
                                 android:layout_height="34dp"
                                 android:layout_marginEnd="14dp"
                                 android:padding="7dp"
-                                android:src="@drawable/ic_export_image"
+                                android:src="@drawable/ic_backup_images"
                                 android:contentDescription="@null" />
                             <TextView
                         android:includeFontPadding="false"
@@ -302,7 +302,7 @@
                                 android:layout_height="34dp"
                                 android:layout_marginEnd="14dp"
                                 android:padding="7dp"
-                                android:src="@drawable/ic_export_history"
+                                android:src="@drawable/ic_history"
                                 android:contentDescription="@null" />
                             <TextView
                         android:includeFontPadding="false"
@@ -324,7 +324,7 @@
                                 android:layout_height="34dp"
                                 android:layout_marginEnd="14dp"
                                 android:padding="7dp"
-                                android:src="@drawable/ic_export_settings"
+                                android:src="@drawable/ic_settings_gear"
                                 android:contentDescription="@null" />
                             <TextView
                         android:includeFontPadding="false"
@@ -346,7 +346,7 @@
                                 android:layout_height="34dp"
                                 android:layout_marginEnd="14dp"
                                 android:padding="7dp"
-                                android:src="@drawable/ic_export_all"
+                                android:src="@drawable/ic_backup_all"
                                 android:contentDescription="@null" />
                             <TextView
                         android:includeFontPadding="false"
@@ -389,7 +389,7 @@
                         android:layout_height="42dp"
                         android:layout_marginEnd="16dp"
                         android:padding="9dp"
-                        android:src="@drawable/ic_export_gallery"
+                        android:src="@drawable/ic_gallery_save"
                         android:contentDescription="@null" />
 
                     <LinearLayout

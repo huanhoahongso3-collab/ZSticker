@@ -179,6 +179,7 @@
         <item>Trim video screen now follows your Material You colors everywhere</item>
         <item>Edge-to-edge no longer uses deprecated Android 15 window APIs, plus a proper edit icon for renaming folders</item>
             <item>Folder rename, What’s new and the background-removal warning now have proper matching icons</item>
+            <item>Refreshed icons on the Import/Export screen</item>
     </string-array>
     <string name="info_auto_live_gif_title">Auto-convert live photos to GIF</string>
     <string name="info_auto_live_gif_subtitle">Skip the prompt and trimmer when importing live photos</string>
