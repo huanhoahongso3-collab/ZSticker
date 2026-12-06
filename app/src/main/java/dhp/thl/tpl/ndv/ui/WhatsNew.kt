@@ -19,21 +19,28 @@ import dhp.thl.tpl.ndv.ui.theme.ExpressiveThemeManager
 
 /**
  * "What's new in this version" dialog. It lists what changed since the previous release (the
- * `changelog_6_7_2` string array; update it, and the title, for the next release) and is shown once after
- * an update. "Don't show again" turns the automatic dialog off for good; Options > What's new can always
- * open it manually.
+ * `changelog_6_7_4` string array; update it, and the title, for the next release) and is shown once after
+ * an update. "Don't show again" applies only to the current version and resets on the next update;
+ * Options > What's new can always open it manually.
  */
 object WhatsNew {
     private const val PREFS = "settings"
     private const val KEY_LAST_SEEN = "whats_new_last_seen"
     private const val KEY_DONT_SHOW = "whats_new_dont_show"
 
-    /** Shows the dialog when this version has not been seen yet and the user has not opted out. */
+    /** Shows the dialog when this version has not been seen yet, resetting opt-out on each update. */
     fun showIfNeeded(activity: BaseActivity) {
         val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val current = versionCode(activity)
+        val lastSeen = prefs.getLong(KEY_LAST_SEEN, 0L)
+        if (lastSeen < current) {
+            if (prefs.getBoolean(KEY_DONT_SHOW, false)) {
+                prefs.edit().putBoolean(KEY_DONT_SHOW, false).apply()
+            }
+            show(activity)
+            return
+        }
         if (prefs.getBoolean(KEY_DONT_SHOW, false)) return
-        if (prefs.getLong(KEY_LAST_SEEN, 0L) >= versionCode(activity)) return
-        show(activity)
     }
 
     /** Shows the dialog regardless of the saved state (used by the Options entry). */
@@ -41,6 +48,8 @@ object WhatsNew {
         val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val palette = ExpressiveThemeManager.resolvePalette(activity)
         val density = activity.resources.displayMetrics.density
+        val current = versionCode(activity)
+        val isNewVersion = prefs.getLong(KEY_LAST_SEEN, 0L) < current
 
         val view = LayoutInflater.from(activity).inflate(R.layout.dialog_whats_new, null)
         val dialog = MaterialAlertDialogBuilder(activity).setView(view).create()
@@ -55,7 +64,7 @@ object WhatsNew {
         title.text = activity.getString(R.string.whats_new_title, versionName(activity))
         title.setTextColor(palette.onSurface)
 
-        activity.resources.getStringArray(R.array.changelog_6_7_2).forEach { item ->
+        activity.resources.getStringArray(R.array.changelog_6_7_4).forEach { item ->
             val bullet = SpannableString(item).apply {
                 setSpan(
                     BulletSpan((12 * density).toInt(), palette.primary, (3 * density).toInt()),
@@ -73,7 +82,7 @@ object WhatsNew {
             })
         }
 
-        checkBox.isChecked = prefs.getBoolean(KEY_DONT_SHOW, false)
+        checkBox.isChecked = !isNewVersion && prefs.getBoolean(KEY_DONT_SHOW, false)
         checkBox.buttonTintList = ColorStateList.valueOf(palette.primary)
         checkBox.setTextColor(palette.onSurface)
         button.setTextColor(palette.onSecondaryContainer)
@@ -83,7 +92,7 @@ object WhatsNew {
         // However the dialog closes (button, back, tap outside), this version counts as seen.
         dialog.setOnDismissListener {
             prefs.edit()
-                .putLong(KEY_LAST_SEEN, versionCode(activity))
+                .putLong(KEY_LAST_SEEN, current)
                 .putBoolean(KEY_DONT_SHOW, checkBox.isChecked)
                 .apply()
         }

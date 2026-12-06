@@ -181,6 +181,10 @@
             <item>Переименование папки, «Что нового» и предупреждение об удалении фона теперь имеют подходящие значки</item>
             <item>Обновлены значки на экране импорта/экспорта</item>
     </string-array>
+    <string-array name="changelog_6_7_4">
+        <item>Обрезка существующих GIF-стикеров: нажмите и удерживайте GIF и выберите «Обрезать по времени» с предпросмотром цикла</item>
+        <item>Флажок «Больше не показывать» в «Что нового» теперь действует только для текущей версии и сбрасывается при следующем обновлении</item>
+    </string-array>
     <string name="info_auto_live_gif_title">Автоконвертация живых фото в GIF</string>
     <string name="info_auto_live_gif_subtitle">Пропускать выбор и обрезку при импорте живых фото</string>
     <string name="live_photo_dialog_title">Обнаружены живые фото (%1$d)</string>
@@ -196,4 +200,6 @@
     <string name="info_trim_live_photo_subtitle">Открывать обрезку перед конвертацией; отключите для прямого импорта в GIF</string>
     <string name="choose_action">Выбрать</string>
     <string name="import_backup_too_new">Эта резервная копия создана более новой версией ZSticker. Обновите приложение, чтобы импортировать её.</string>
+    <string name="trim_gif">Обрезать по времени</string>
+    <string name="trim_gif_title">Обрезка GIF по времени</string>
 </resources>

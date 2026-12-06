@@ -181,6 +181,10 @@
             <item>Đổi tên thư mục, Có gì mới và cảnh báo xóa nền giờ có biểu tượng phù hợp, đồng bộ với ứng dụng</item>
             <item>Làm mới biểu tượng trong màn hình Nhập/Xuất</item>
     </string-array>
+    <string-array name="changelog_6_7_4">
+        <item>Cắt thời lượng nhãn dán GIF có sẵn: nhấn giữ GIF và chọn Cắt thời lượng để cắt đầu/cuối với xem trước vòng lặp trực tiếp</item>
+        <item>Tùy chọn “Không hiện lại” trong Có gì mới giờ chỉ áp dụng cho phiên bản hiện tại và tự động đặt lại ở bản cập nhật tiếp theo</item>
+    </string-array>
     <string name="info_auto_live_gif_title">Tự động chuyển Live Photo sang GIF</string>
     <string name="info_auto_live_gif_subtitle">Bỏ qua hộp thoại chọn và trình cắt khi nhập Live Photo</string>
     <string name="live_photo_dialog_title">Phát hiện Live Photo (%1$d)</string>
@@ -196,4 +200,6 @@
     <string name="info_trim_live_photo_subtitle">Mở trình cắt trước khi chuyển; tắt để nhập thẳng thành GIF</string>
     <string name="choose_action">Chọn</string>
     <string name="import_backup_too_new">Bản sao lưu này được tạo bởi phiên bản ZSticker mới hơn. Hãy cập nhật ứng dụng để nhập.</string>
+    <string name="trim_gif">Cắt thời lượng</string>
+    <string name="trim_gif_title">Cắt thời lượng GIF</string>
 </resources>

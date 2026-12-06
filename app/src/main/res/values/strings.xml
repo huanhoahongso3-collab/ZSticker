@@ -181,6 +181,10 @@
             <item>Folder rename, What’s new and the background-removal warning now have proper matching icons</item>
             <item>Refreshed icons on the Import/Export screen</item>
     </string-array>
+    <string-array name="changelog_6_7_4">
+        <item>Trim existing GIF stickers: long-press a GIF and choose Trim to cut its start and end time with live loop preview</item>
+        <item>What’s new “Don’t show again” now applies only to the current version and resets automatically on the next update</item>
+    </string-array>
     <string name="info_auto_live_gif_title">Auto-convert live photos to GIF</string>
     <string name="info_auto_live_gif_subtitle">Skip the prompt and trimmer when importing live photos</string>
     <string name="live_photo_dialog_title">Live photos detected (%1$d)</string>
@@ -196,4 +200,6 @@
     <string name="info_trim_live_photo_subtitle">Open the trimmer before converting; turn off to straight-import as GIF</string>
     <string name="choose_action">Choose</string>
     <string name="import_backup_too_new">This backup was made by a newer version of ZSticker. Update the app to import it.</string>
+    <string name="trim_gif">Trim</string>
+    <string name="trim_gif_title">Trim GIF</string>
 </resources>

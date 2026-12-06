@@ -181,6 +181,10 @@
             <item>重命名文件夹、“新增内容”和去背景警告现使用合适且一致的图标</item>
             <item>更新了导入/导出界面的图标</item>
     </string-array>
+    <string-array name="changelog_6_7_4">
+        <item>裁剪现有 GIF 贴纸：长按 GIF 并选择“裁剪时长”，可通过实时循环预览调整起止时间</item>
+        <item>“新增内容”中的“不再显示”现仅对当前版本有效，下次更新时会自动重置</item>
+    </string-array>
     <string name="info_auto_live_gif_title">自动将实况照片转为 GIF</string>
     <string name="info_auto_live_gif_subtitle">导入实况照片时跳过提示和裁剪</string>
     <string name="live_photo_dialog_title">检测到实况照片 (%1$d)</string>
@@ -196,4 +200,6 @@
     <string name="info_trim_live_photo_subtitle">转换前打开裁剪器；关闭则直接导入为 GIF</string>
     <string name="choose_action">选择</string>
     <string name="import_backup_too_new">此备份由更新版本的 ZSticker 创建。请更新应用后再导入。</string>
+    <string name="trim_gif">裁剪时长</string>
+    <string name="trim_gif_title">裁剪 GIF 时长</string>
 </resources>

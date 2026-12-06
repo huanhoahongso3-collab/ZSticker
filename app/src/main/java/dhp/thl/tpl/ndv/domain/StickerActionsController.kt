@@ -22,6 +22,7 @@ import com.yalantis.ucrop.UCrop
 import dhp.thl.tpl.ndv.BackupHelper
 import dhp.thl.tpl.ndv.EditorActivity
 import dhp.thl.tpl.ndv.GifCropActivity
+import dhp.thl.tpl.ndv.GifTrimActivity
 import dhp.thl.tpl.ndv.BaseActivity
 import dhp.thl.tpl.ndv.ImageUtils
 import dhp.thl.tpl.ndv.MediaPipeBackgroundRemover
@@ -129,6 +130,9 @@ class StickerActionsController(
         if (!isRecent && (!isAnimated || fileName.endsWith(".gif", ignoreCase = true))) {
             options.add(OptionItem(R.drawable.ic_crop, activity.getString(R.string.crop)))
         }
+        if (!isRecent && fileName.endsWith(".gif", ignoreCase = true)) {
+            options.add(OptionItem(R.drawable.ic_trim, activity.getString(R.string.trim_gif)))
+        }
 
         options.add(OptionItem(R.drawable.ic_view_full, activity.getString(R.string.view_full_sticker)))
 
@@ -161,6 +165,7 @@ class StickerActionsController(
                     cropLauncherProvider().launch(intent)
                 }
                 activity.getString(R.string.crop) -> startCrop(uri)
+                activity.getString(R.string.trim_gif) -> startGifTrim(uri)
                 activity.getString(R.string.view_full_sticker) -> viewFullSticker(uri)
                 activity.getString(R.string.delete) -> deleteSticker(uri)
                 activity.getString(R.string.delete_history) -> entry?.let { removeFromRecents(it) }
@@ -438,6 +443,12 @@ class StickerActionsController(
                 ToastUtils.showToast(activity, activity.getString(R.string.success))
             }
         }
+    }
+
+    private fun startGifTrim(uri: Uri) {
+        val intent = Intent(activity, GifTrimActivity::class.java)
+            .putExtra(GifTrimActivity.EXTRA_GIF_NAME, uri.lastPathSegment)
+        cropLauncherProvider().launch(intent)
     }
 
     private fun startCrop(uri: Uri) {

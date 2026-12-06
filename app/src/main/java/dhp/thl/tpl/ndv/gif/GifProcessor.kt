@@ -46,6 +46,8 @@ object GifProcessor {
      * @param maxSide longest side of the output; frames are scaled down (never up) to fit
      * @param frameStep keep every n-th frame; skipped frames' delays are added to the kept one
      * @param quality encoder sample factor, higher = smaller and rougher
+     * @param trimStartMs start of the kept time window in ms (inclusive)
+     * @param trimEndMs end of the kept time window in ms (exclusive)
      */
     fun transform(
         src: File,
@@ -54,6 +56,8 @@ object GifProcessor {
         crop: Rect?,
         frameStep: Int = 1,
         quality: Int = 10,
+        trimStartMs: Int = 0,
+        trimEndMs: Int = Int.MAX_VALUE,
         onProgress: ((Float) -> Unit)? = null
     ): Boolean {
         return try {
@@ -78,33 +82,46 @@ object GifProcessor {
             encoder.setQuality(quality)
 
             var pendingDelay = 0
+            var elapsedPreviewMs = 0
+            var keptIndex = 0
+            var addedFrames = 0
             BufferedOutputStream(FileOutputStream(dst), 65536).use { out ->
                 encoder.start(out)
                 for (i in 0 until frameCount) {
                     val frame = decoder.nextFrame
-                    pendingDelay += decoder.nextDelay.coerceAtLeast(40)
-                    if (frame != null && i % frameStep.coerceAtLeast(1) == 0) {
-                        encoder.setDelay(pendingDelay)
-                        pendingDelay = 0
+                    val rawDelay = decoder.nextDelay
+                    val frameStart = elapsedPreviewMs
+                    val frameEnd = frameStart + rawDelay.coerceAtLeast(20)
+                    elapsedPreviewMs = frameEnd
 
-                        var bitmap: Bitmap = frame
-                        if (region != null) {
-                            bitmap = Bitmap.createBitmap(bitmap, region.left, region.top, region.width(), region.height())
-                        }
-                        if (bitmap.width != targetW || bitmap.height != targetH) {
-                            val scaled = Bitmap.createScaledBitmap(bitmap, targetW, targetH, true)
+                    val inRange = frameEnd > trimStartMs && frameStart < trimEndMs
+                    if (inRange) {
+                        pendingDelay += rawDelay.coerceAtLeast(40)
+                        if (frame != null && keptIndex % frameStep.coerceAtLeast(1) == 0) {
+                            encoder.setDelay(pendingDelay)
+                            pendingDelay = 0
+
+                            var bitmap: Bitmap = frame
+                            if (region != null) {
+                                bitmap = Bitmap.createBitmap(bitmap, region.left, region.top, region.width(), region.height())
+                            }
+                            if (bitmap.width != targetW || bitmap.height != targetH) {
+                                val scaled = Bitmap.createScaledBitmap(bitmap, targetW, targetH, true)
+                                if (bitmap !== frame) bitmap.recycle()
+                                bitmap = scaled
+                            }
+                            encoder.addFrame(bitmap)
+                            addedFrames++
                             if (bitmap !== frame) bitmap.recycle()
-                            bitmap = scaled
                         }
-                        encoder.addFrame(bitmap)
-                        if (bitmap !== frame) bitmap.recycle()
+                        keptIndex++
                     }
                     decoder.advance()
                     onProgress?.invoke((i + 1).toFloat() / frameCount)
                 }
                 encoder.finish()
             }
-            dst.exists() && dst.length() > 0
+            addedFrames > 0 && dst.exists() && dst.length() > 0
         } catch (e: Exception) {
             e.printStackTrace()
             false
