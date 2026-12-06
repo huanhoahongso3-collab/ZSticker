@@ -29,6 +29,8 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
@@ -212,14 +214,12 @@ public class ActVideoTrimmer extends LocalizationActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        EdgeToEdge.enable(
+                this,
+                SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+                SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
+        );
         super.onCreate(savedInstanceState);
-        // Edge-to-edge without the deprecated setStatusBarColor / setNavigationBarColor / cutout-mode calls:
-        // bar colors and cutout mode come from VideoTrimmerTheme.
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        boolean nightUi = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        WindowInsetsControllerCompat barsController = new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
-        barsController.setAppearanceLightStatusBars(!nightUi);
-        barsController.setAppearanceLightNavigationBars(!nightUi);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             getWindow().setNavigationBarContrastEnforced(false);
         }
